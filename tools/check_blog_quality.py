@@ -85,7 +85,10 @@ class BlogQualityChecker:
     def check_formulas(self):
         """检查公式格式"""
         # 检查双backslash（高危错误）
-        if re.search(r'\$[^\$]*\\\\[^\$]*\$', self.body):
+        # 行间公式 $$...$$ 里的 aligned/cases 环境用 \\ 换行，是规范要求，不算错误。
+        # 先把 $$ 块整体剔除，只在剩下的行内 $...$ 里查误写的 \\。
+        _no_display = re.sub(r'\$\$.*?\$\$', '', self.body, flags=re.S)
+        if re.search(r'\$[^\$]*\\\\[^\$]*\$', _no_display):
             self.errors.append("❌ 🚨 发现双backslash公式（高危错误）: $\\\\xxx$")
 
         # 检查是否有未转义的微分符号。
@@ -233,7 +236,10 @@ class BlogQualityChecker:
         if r'\&' in self.body:
             self.errors.append(r"❌ 发现 \& 转义符，应为 &")
 
-        if re.search(r'\d+\\.', self.body):
+        # 先从正文中剔除行间与行内公式，避免把 $8\times32$ 里的 \times 当成 8\.
+        _no_math = re.sub(r'\$\$.*?\$\$', '', self.body, flags=re.S)
+        _no_math = re.sub(r'\$[^$\n]*\$', '', _no_math)
+        if re.search(r'\d+\\.', _no_math):
             self.warnings.append(r"⚠️ 可能存在 1\. 这样的转义符，应为 1.")
 
     def check_links(self):
