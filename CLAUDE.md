@@ -77,6 +77,7 @@
 ### “深度阅读论文、批判性阅读，挖掘创新点和不足之处”，必须读
 1. .claude/skills/literature-deepread
 2. .claude/skills/adversarial-paper-reading
+3. @.claude/rules/03-article-workflow/01-role-workflow-and-core-instructions.md（“精读结论的归宿”：并入正文与附录，不另立报告、不写核对性旁注）
 
 ### “出公众号版/微信版/转成能粘进草稿的 HTML”，必须读
 1. @.workbuddy/skills/wechat-html
@@ -93,9 +94,9 @@
 本项目配置了多个skills用于特定任务，当用户调用相关skill时会自动加载对应规则：
 - `blog` - 根据PDF论文生成科研博客文章，会自动引用格式规则
 - `format` - 检查和修复推送文章格式问题，会自动引用格式规范  
-- `literature-deepread` - 文献精读流程，会自动引用阅读和分析规则
+- `literature-deepread` - 文献精读流程，判断直接改进入已有推文与附录，不产独立报告
 - `fix-ai-writing` - 修复AI写作特征，去AI味规则现位于 @.claude/rules/fix-ai-writing/ 目录下，由 00-overview.md 索引
-- `adversarial-paper-reading` - 对抗式论文阅读，会自动引用审稿和批判性分析规则
+- `adversarial-paper-reading` - 对抗式论文阅读，审稿意见落进正文的局限与未来方向，不写成文件
 - `wechat-html` - 将博客 Markdown 转成「公众号粘贴版」HTML（多主题 + 样式变体），出微信版/公众号版时自动加载
 - 其他skills按需引用相关规则文件
 
