@@ -8,7 +8,7 @@
 
 ## 文章长度与结构
 
-- **主文档长度**: 250~300行
+- 常规精读正文约250至300行，短论文和简讯按内容及栏目要求处理。
 - **附录策略**: 如果内容过多，拆分为：
   - **附录1**: 技术细节和其他结果（方法原理、公式推导、Methods细节）
   - **附录2**: 详细数据、完整表格、SI内容
@@ -124,8 +124,8 @@ $$
 ```yaml
 ---
 title: "文章标题（中文，使用中文标点）"
-date: "YYYY-MM-DD"  # 博客创建/修改日期，非论文发表日期
-last_modified_at: "YYYY-MM-DD"  # 博客创建/修改日期，非论文发表日期
+date: "YYYY-MM-DD"  # 博客初写日期
+last_modified_at: "YYYY-MM-DD"  # 最后修改日期
 tags: [tag1, tag2, tag3]  # 尽量复用已有tags
 description: "简短描述"
 image: "https://raw.githubusercontent.com/gxf1212/mendelevium/main/assets/img/thumbnail/xxx.jpg"
@@ -311,7 +311,7 @@ sed -i 's/\$\$\$\$//g' *.md
 
 1. **PDF分析**: 用 `search_pdf_text.py` 搜索关键信息，提取全文
 2. **图片提取**: 用 `extract_pdf_figures.py` 提取所有图片
-3. **生成正文**: 严格遵循本指南，250-300行
+3. 按栏目要求撰写正文，保留支撑结论的关键证据。
 4. **生成附录**: 如需要，拆分技术细节和详细数据
 5. **添加frontmatter**: 用 `random_thumbnail.py` 生成缩略图
 6. **格式修复**: 依次运行 `convert_quotes.py` 和 `fix_format.sh`
@@ -320,7 +320,7 @@ sed -i 's/\$\$\$\$//g' *.md
 ## 质量检查清单
 
 ### 结构检查
-- [ ] 主文档250-300行
+- [ ] 常规精读正文约250至300行，短论文和简讯按内容及栏目要求处理
 - [ ] 所有Figure都有图注
 - [ ] 图片路径正确
 - [ ] 无重复图表编号

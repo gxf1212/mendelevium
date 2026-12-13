@@ -40,7 +40,7 @@ python3 tools/extract_pdf_figures.py <pdf_path> <output_dir> --figures "1:3,2:5,
 
 ### ✅ Checkpoint
 - [ ] PDF全文已提取
-- [ ] 关键图片已提取（4-8张）
+- [ ] 正文优先选4至8张关键原图，原图不足、短论文和简讯按实际内容选图
 - [ ] 图片保存在正确的文件夹
 - [ ] TodoWrite标记为completed
 
@@ -57,17 +57,17 @@ python3 tools/extract_pdf_figures.py <pdf_path> <output_dir> --figures "1:3,2:5,
 - 潜在争议辨析 → 融入批判性总结
 
 ### 步骤2.2：检查长度
-主文档必须**严格250-300行**
+常规精读以250至300行为参考，短论文和简讯按内容及栏目要求处理。
 
 ### 步骤2.3：拆分附录（如需要）
-如果主文档超过300行，创建附录文件：
+长文先删重复，需要单独展开的推导和补充结果再移入附录。
 - 文件名：`YYYY-MM-DD-<标题>-appendix.md`
 
 ### ✅ Checkpoint
 - [ ] 主文档结构完整
-- [ ] 主文档长度250-300行
+- [ ] 常规精读正文约250至300行，短论文和简讯按内容及栏目要求处理
 - [ ] 附录已拆分（如需要）
-- [ ] frontmatter的date是**今天的日期**
+- [ ] `date`保留初写日期，`last_modified_at`记录最后修改日期
 - [ ] TodoWrite标记为completed
 
 ---
@@ -84,8 +84,8 @@ python3 tools/random_thumbnail.py --frontmatter
 ```yaml
 ---
 title: "文章标题（中文，使用中文标点）"
-date: "YYYY-MM-DD"  # 今天的日期！
-last_modified_at: "YYYY-MM-DD"  # 今天的日期！
+date: "YYYY-MM-DD"  # 博客初写日期
+last_modified_at: "YYYY-MM-DD"  # 最后修改日期
 tags: [tag1, tag2, tag3]
 description: "简短描述"
 image: "https://raw.githubusercontent.com/gxf1212/mendelevium/main/assets/img/thumbnail/xxx.jpg"
@@ -98,7 +98,7 @@ lang: zh-CN
 ### ✅ Checkpoint
 - [ ] 缩略图已随机生成
 - [ ] image和thumbnail参数**完全一致**
-- [ ] date是**今天的日期**
+- [ ] `date`保留初写日期，`last_modified_at`记录最后修改日期
 - [ ] 未使用empty.jpg
 - [ ] TodoWrite标记为completed
 
@@ -108,8 +108,8 @@ lang: zh-CN
 
 ### 步骤4.1：中文标点修复
 ```bash
-python3 tools/convert_quotes.py <主文档.md>
-python3 tools/convert_quotes.py <附录.md>  # 如有附录
+CHECK_QUOTES=1 python3 tools/convert_quotes.py "主文档.md"
+CHECK_QUOTES=1 python3 tools/convert_quotes.py "附录.md"  # 如有附录
 ```
 
 ### 步骤4.2：列表格式修复

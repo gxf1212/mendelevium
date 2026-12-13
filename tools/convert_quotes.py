@@ -26,6 +26,7 @@
     python3 convert_quotes.py _pages/**/*.md
 """
 
+import os
 import sys
 import re
 from pathlib import Path
@@ -115,11 +116,12 @@ def check_quote_pairing(content: str, content_bytes: bytes) -> list:
     left_quote_bytes = b'\xe2\x80\x9c'
     right_quote_bytes = b'\xe2\x80\x9d'
 
-    for line_num, line in enumerate(lines, 1):
-        # 跳过frontmatter（前10行通常是frontmatter）
-        if line_num <= 10:
-            continue
+    frontmatter = re.match(r'\A---[ \t]*\r?\n.*?^---[ \t]*\r?$', content, re.MULTILINE | re.DOTALL)
+    first_body_line = 1
+    if frontmatter:
+        first_body_line = content.count('\n', 0, frontmatter.end()) + 2
 
+    for line_num, line in enumerate(lines[first_body_line - 1:], first_body_line):
         line_bytes = line.encode('utf-8')
         left_count = line_bytes.count(left_quote_bytes)
         right_count = line_bytes.count(right_quote_bytes)
@@ -174,16 +176,24 @@ def convert_quotes_in_file(file_path: str) -> tuple[int, int]:
     if os.environ.get('DEBUG_QUOTES'):
         print(f"DEBUG: 文件大小={len(content_bytes)}, ASCII引号数={english_quote_count}")
 
-    if english_quote_count == 0:
-        print(f"✓ {file_path.name}: 无需转换（无ASCII引号）")
-        return 0, 0
-
     # 解码为字符串进行处理
     try:
         content = content_bytes.decode('utf-8')
     except Exception as e:
         print(f"❌ 解码文件失败: {file_path}")
         print(f"   错误: {e}")
+        return 0, 0
+
+    if os.environ.get('CHECK_QUOTES'):
+        pairing_issues = check_quote_pairing(content, content_bytes)
+        print(f"{file_path.name}: 发现 {len(pairing_issues)} 处引号配对问题")
+        for line_num, preview, issue in pairing_issues:
+            print(f"   第{line_num}行: {preview}")
+            print(f"   问题: {issue}")
+        return 0, 0
+
+    if english_quote_count == 0:
+        print(f"✓ {file_path.name}: 无需转换（无ASCII引号）")
         return 0, 0
 
     # 智能转换：排除特殊情况
@@ -194,18 +204,6 @@ def convert_quotes_in_file(file_path: str) -> tuple[int, int]:
     if os.environ.get('FIX_QUOTES'):
         new_content = fix_unpaired_quotes_by_position(new_content)
         print(f"✓ {file_path.name}: 已修复未配对的引号")
-
-    # 检查中文引号配对（仅在CHECK_QUOTES环境变量启用时）
-    import os
-    if os.environ.get('CHECK_QUOTES'):
-        new_bytes = new_content.encode('utf-8')
-        pairing_issues = check_quote_pairing(new_content, new_bytes)
-        if pairing_issues:
-            print(f"⚠️  发现 {len(pairing_issues)} 处引号配对问题：")
-            for line_num, preview, issue in pairing_issues:
-                print(f"   第{line_num}行: {preview}")
-                print(f"   问题: {issue}")
-            # 不阻止转换，只报告问题
 
     # DEBUG
     import os
@@ -390,6 +388,11 @@ def main():
         sys.exit(1)
 
     file_paths = sys.argv[1:]
+
+    if os.environ.get('CHECK_QUOTES'):
+        for file_path in file_paths:
+            convert_quotes_in_file(file_path)
+        return
 
     total_quotes = 0
     total_pairs = 0

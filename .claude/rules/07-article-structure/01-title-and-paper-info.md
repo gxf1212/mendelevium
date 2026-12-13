@@ -15,13 +15,13 @@
 - **单位**：[如果可知，作者的主要单位，国家肯定是要标注的]
   - 如果有Institute of Quantitative Biology, School of Physics, and College of Life Sciences, Zhejiang University，IQB应该翻译成”浙江大学定量生物中心”，就是我们课题组
 - **引用格式**：[这里是完整的本文引用信息，须包含全部作者，请使用标准的学术引用格式，例如：Author, A. A., & Author, B. B. (Year). Title of work. *Journal Title*, *Volume*(Issue), pages. https://doi.org/...]
-- **代码与数据**：[有就列出来，没有就删除此栏。GitHub、Zenodo、Dryad、web server等都可以，**写裸链接，不要加尖括号**。格式不强求，一条裸行或缩进子列表都行，信息清楚即可]
+- **代码与数据**：[有就列出来，没有就删除此栏。GitHub、Zenodo、Dryad、web server等都可以，裸链接和尖括号自动链接都可以。格式不强求，一条裸行或缩进子列表都行，信息清楚即可]
   - Supporting Information / SI不算独立数据源，一般不放这一栏；确实要提就放到正文对应位置。
   - 链接写入前简单确认可达，优先用论文Data availability段登记的正式仓库。
 
 > **重要提示**：
-> - **链接一律写裸链接**（`https://github.com/xxx`），**禁止**写成 Markdown 自动链接 `<https://github.com/xxx>`。
->   全站 1800 余处链接都是裸链接，尖括号是异类。若确实需要超链接文字，用 `[文字](url)` 形式，也不要用尖括号。
+> - **链接写法不限**：裸链接（`https://github.com/xxx`）与Markdown自动链接（`<https://github.com/xxx>`）均可，两者生成HTML的效果相同。需要超链接文字时用`[文字](url)`。
+>   同一篇里保持同一种写法即可。
 > - 发表年份必须根据DOI或PDF页面信息确定，不能仅根据Received日期推测
 > - 例如：Received November 2025，Accepted April 2026 → 发表年份是2026而非2025
-> - frontmatter的date: “2025-08-22”不是文章发表的时间，而是写blog的时间，最后一次修改的日期
+> - 预印本区分首发日期与所读版本。博客的`date`记录初写日期，`last_modified_at`记录最后修改日期，不是文章发表的时间。

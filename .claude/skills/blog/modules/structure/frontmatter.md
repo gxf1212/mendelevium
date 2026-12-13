@@ -5,8 +5,8 @@
 ```yaml
 ---
 title: "文章标题（中文，使用中文标点）"
-date: "YYYY-MM-DD"  # 博客创建/修改日期，非论文发表日期
-last_modified_at: "YYYY-MM-DD"  # 博客创建/修改日期，非论文发表日期（必须！）
+date: "YYYY-MM-DD"  # 博客初写日期
+last_modified_at: "YYYY-MM-DD"  # 最后修改日期，非论文发表日期（必须！）
 tags: [tag1, tag2, tag3]  # 尽量复用已有tags
 description: "简短描述"
 image: "https://raw.githubusercontent.com/gxf1212/mendelevium/main/assets/img/thumbnail/xxx.jpg"
@@ -35,7 +35,7 @@ title: "PETase酶的研究"  # 太笼统
 ```
 
 ### date
-- **必须是今天的日期**（博客创建/初次写blog的日期）
+- 新建时填当天，修订时保留初写日期，只更新`last_modified_at`。
 - **不是论文发表日期**
 - 格式：YYYY-MM-DD
 - **必须同时添加last_modified_at字段**（jekyll-sitemap插件只识别last_modified_at）
@@ -131,15 +131,16 @@ python3 tools/random_thumbnail.py --frontmatter
 ```
 
 ### 3. 手动填充其他字段
+
 - title: 根据文章内容起标题
-- date: **今天的日期**
+- `date`填初写日期。
 - tags: 根据文章主题选择
 - description: 写1-2句话概括
 
 ## 检查清单
 
 - [ ] title使用中文标点
-- [ ] date是今天的日期（不是论文日期）
+- [ ] `date`保留初写日期，`last_modified_at`记录最后修改日期
 - [ ] image和thumbnail完全一致
 - [ ] 未使用empty.jpg
 - [ ] tags全部小写，使用连字符

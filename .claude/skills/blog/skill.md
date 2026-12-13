@@ -138,7 +138,7 @@ python3 tools/check_blog_quality.py <文件.md>
 - Mermaid包含`---`分隔符
 
 ### 严重（破坏格式）
-- frontmatter的date不是今天
+- 修订旧稿时误改初写日期，或漏更新`last_modified_at`
 - image和thumbnail不一致
 - 英文引号代替中文引号
 - 英文括号代替中文括号（新增！）

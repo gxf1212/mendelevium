@@ -46,14 +46,14 @@ python3 tools/search_pdf_text.py "_pages/Free Energy/fep-the-end-of-parameter-tu
 **格式清理工具**：
 - `tools/others/remove_extra_blank_lines.py` —— 清理多余空行
 - `tools/others/fix_all_punctuation.py` —— 标点符号修复
-- `tools/convert_quotes.py` —— **引号修复（配对尽量用脚本自动fix）**
+- `tools/convert_quotes.py`默认转换正文中的英文双引号并写回文件。只检查时使用`CHECK_QUOTES=1 python3 tools/convert_quotes.py "文件.md"`。
   - 基本用法：`python3 tools/convert_quotes.py <文件.md>`
   - 多文件：`python3 tools/convert_quotes.py file1.md file2.md`
   - 环境变量选项：
-    - `CHECK_QUOTES=1` —— 检查引号配对问题，报告未配对位置但不修复
-    - `FIX_QUOTES=1` —— 自动修复未配对引号（按奇偶位置重置），**配对尽量用这个自动fix**
+    - `CHECK_QUOTES=1`只读检查原文，报告每行中文左右双引号数量不一致的位置。同时设置修复选项时仍只检查。
+    - `FIX_QUOTES=1`按奇偶位置重置部分未配对的引号。自动修复后需人工核对方向与语义。
     - `DEBUG_QUOTES=1` —— 调试模式，显示转换细节
-  - **每次修改引号后必须运行`CHECK_QUOTES=1`检查**，确保前引号"和后引号"数量相等；未配对时用`FIX_QUOTES=1`自动修复后再重新检查
+  - 修改引号后用`CHECK_QUOTES=1`复查，逐条核对跨行引用等特殊情况。
 
 # 技术记录
 
@@ -66,5 +66,5 @@ python3 tools/search_pdf_text.py "_pages/Free Energy/fep-the-end-of-parameter-tu
 - 对于这些文档，title: 和第一个# 要加点【笔记整理|2025-07】之类的标签，文件名不用加。这个时间是笔记实际的大致时间，不是创建文档的今天。
 - 创建的文档不要保留奇怪的时间戳，[02:56] 这种
 - 不要把参考资源：这种文字类的放在```里面，没必要代码框的文字说明就不要代码框，如“目前rdkit.Chem.Draw.MolsToGridImage函数没有直接设置图例字体大小的选项”就是个经验，文字就行
-- 检查最新的一些md文件，把frontmatter中的date: "2025-11-27"这种东西改成最后修改日期，文件名也需要相应地改。多检查一些，不限于git没提交的；附录的日期得跟着主文档吧
+- 修订旧稿保留初写日期`date`和文件名，更新实际修改文件的`last_modified_at`。
 - 反正每次我给你提啥问题都是希望你按照我的要求来修改文档，都尽量看文献原文

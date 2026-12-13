@@ -278,7 +278,7 @@ python3 tools/search_pdf_text.py "_pages/Free Energy/fep-the-end-of-parameter-tu
 - **单位**：[如果可知，作者的主要单位，国家肯定是要标注的]
   - 如果有Institute of Quantitative Biology, School of Physics, and College of Life Sciences, Zhejiang University，IQB应该翻译成”浙江大学定量生物中心”，就是我们课题组
 - **引用格式**：[这里是完整的本文引用信息，请使用标准的学术引用格式，例如：Author, A. A., & Author, B. B. (Year). Title of work. *Journal Title*, *Volume*(Issue), pages. https://doi.org/...]
-- **代码与数据**：[有就列出来，没有就删除此栏。GitHub、Zenodo、web server等都可以，写裸链接，不要加尖括号。格式不强求，一条裸行或缩进子列表都行，信息清楚即可]
+- **代码与数据**：[有就列出来，没有就删除此栏。GitHub、Zenodo、web server等都可以，裸链接和尖括号自动链接都可以。格式不强求，一条裸行或缩进子列表都行，信息清楚即可]
 
 > **重要提示**：
 > - 发表年份必须根据DOI或PDF页面信息确定，不能仅根据Received日期推测

@@ -243,11 +243,9 @@ class BlogQualityChecker:
             self.warnings.append(r"⚠️ 可能存在 1\. 这样的转义符，应为 1.")
 
     def check_links(self):
-        """链接写法：全站惯例是裸链接，禁止 Markdown 自动链接的尖括号 <url>"""
-        angled = re.findall(r'<https?://[^\s>]+>', self.body)
-        if angled:
-            self.errors.append(
-                f"❌ 发现 {len(angled)} 处尖括号链接，应写裸链接（去掉 <>）: {angled[0]}")
+        """链接写法：裸链接与尖括号自动链接均可，只检查破损的空链接"""
+        if re.search(r'\]\(\s*\)', self.body):
+            self.errors.append("❌ 发现空的Markdown链接目标 `[]()`")
 
     def check_irregular_symbols(self):
         """检查不规范符号"""
