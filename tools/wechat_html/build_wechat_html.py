@@ -920,6 +920,9 @@ def links_to_plaintext(html):
     def _repl(m):
         url = html_mod.unescape(m.group(1))
         text = m.group(2).strip()
+        # 尖括号自动链接的锚文字就是URL本身，只保留一份，避免渲染成 URL（URL）
+        if re.sub(r'<[^>]+>', '', text).strip() == url:
+            return url
         return f'{text}（{url}）'
     # 只匹配外部 http(s) 链接，避免误伤 #fn 脚注锚点
     return re.sub(r'<a\s+[^>]*href="(https?://[^"]+)"[^>]*>(.*?)</a>',

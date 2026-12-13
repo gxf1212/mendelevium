@@ -10,7 +10,7 @@
 
 > 本文翻译自 [作者名] 的博客 [原文标题](原文URL)，原文发表于 YYYY-MM-DD。以下为直译，版权归原作者所有。
 
-只写这一句，不要展开、不要加「译者按」长文。URL 用 `[]()` 形式，禁止尖括号。
+只写这一句，不要展开、不要加「译者按」长文。URL用`[]()`形式，裸链接或尖括号自动链接均可。
 
 ## 2. 不要加精读稿才有的章节
 
@@ -40,7 +40,7 @@
 - 九字段照常补全：`author` 仍填博客主 `Xufan Gao`（出处靠文首翻译说明体现，不在 author 字段改原作者）；`image`/`thumbnail` 用本仓库图床（GitHub raw URL），不用原博客图。
 - 内文配图：**优先把图下载到文章同级文件夹**（如 `emlmf/`、`agents_benchmarking_figs/`），用相对路径引用（如 `agents_benchmarking_figs/fig1.png`），与博客「图片放 md 同级子文件夹、不散放、不依赖远程」的惯例一致。下载前按 `07-article-structure/01-title-and-paper-info.md` 的「写入前必须访问验证链接可达」核验原图链接。**禁止写「（此处原图）」「图X略」之类占位文字**。
 - 确实要直引原博客远程图时，须先核验链接可达，并在交付说明里注明「远程图未入库」；但这只是兜底，默认仍下载本地下放仓库。
-- 链接一律裸链接，禁止尖括号 `<https://...>`。翻译时**保留原文的内联超链接**：原文在论文标题、数据集/工具名、arXiv编号、webinar等处的链接，逐一以 `[文字](URL)` 形式补回对应位置（如 Pat Walters 博文里的《Practically significant method comparison protocols for machine learning in small molecule drug discovery》论文、herdr、TabPFN、各模型 arXiv 编号等）；URL 用 `[]()` 形式、禁止尖括号，且与相邻中文之间不空格。
+- 链接写法不限，裸链接和尖括号 `<https://...>` 均可。翻译时**保留原文的内联超链接**：原文在论文标题、数据集/工具名、arXiv编号、webinar等处的链接，逐一以 `[文字](URL)` 形式补回对应位置（如 Pat Walters 博文里的《Practically significant method comparison protocols for machine learning in small molecule drug discovery》论文、herdr、TabPFN、各模型 arXiv 编号等）；用 `[]()` 形式时与相邻中文之间不空格。
 
 ## 6. 校验
 
