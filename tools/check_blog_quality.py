@@ -375,6 +375,22 @@ class BlogQualityChecker:
                     self.errors.append(r"❌ 发现多余转义符 \*，应直接使用 *")
                     break
 
+    def check_word_compression(self):
+        """检查生硬压缩词（见 .claude/rules/fix-ai-writing/03-word-completeness.md）"""
+        # 只匹配规则明确点名的压缩写法，避免误报领域术语（检出率、待定、筛除等）
+        # 值为建议的展开写法
+        compressions = {
+            '选模': '选取分类器',
+            '复算': '重新计算',
+            '判为高活性': '预测为高活性',
+            '判为低活性': '预测为低活性',
+        }
+        # 只查正文，跳过frontmatter
+        body_no_fm = self.body
+        for bad, good in compressions.items():
+            if bad in body_no_fm:
+                self.warnings.append(f"⚠️ 发现压缩词「{bad}」，建议写成「{good}」")
+
     def run_all_checks(self) -> Tuple[List[str], List[str]]:
         """运行所有检查"""
         self.load_file()
@@ -396,6 +412,7 @@ class BlogQualityChecker:
         self.check_length()
         self.check_title_words()
         self.check_qa_format()
+        self.check_word_compression()
 
         return self.errors, self.warnings
 

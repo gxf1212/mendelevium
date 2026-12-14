@@ -886,23 +886,59 @@ def flatten_lists(html, theme=None, list_style="plain"):
 
 
 def fix_bold_colon(html):
-    """公众号编辑器会把「**短标签**：正文」里的短标签孤行断开（粗体 run 与
+    """公众号编辑器会把「**加粗短语**：正文」里的粗体孤行断开（粗体 run 与
     普通文本间的 run 边界在紧跟全角冒号时易断）。把紧跟在 </strong> 后的
-    全角冒号并进粗体 run（</strong>： → ：</strong>），让「标签：」成为一个
-    不可分割的整体，消除孤行。仅对 ≤12 字符的短标签生效，避免长句中的冒号被加粗。
+    全角冒号并进粗体 run（</strong>： → ：</strong>），让「短语：」成为一个
+    不可分割的整体，消除孤行。不设字数上限：长短语后紧跟冒号同样会断行，
+    早先的 ≤12 字限制会让这类情况逃逸，只能靠人工补一遍。
     """
     return re.sub(
-        r'<strong([^>]*)>([^<]{1,12}?)</strong>：',
+        r'<strong([^>]*)>([^<]+?)</strong>：',
         r'<strong\1>\2：</strong>', html)
 
 
 def fix_bold_break(html):
-    """微信 contenteditable 在粘贴时，会把 <strong> 闭合后紧跟正文的「内联边界」
-    重写成换行（列表里「加粗词：句子」在粗体一结束就孤行断开）。
-    修复：在 </strong> 与后续文本之间插入零宽空格(U+200B, &#8203;) 作为桥接，
-    让编辑器把正文视为粗体 run 的延续而非新块，从而避免孤行换行。
-    仅对「闭合后紧跟非空白、非标签」的边界插入（如 </strong>句子 / </strong>：）。"""
+    """在 </strong> 与后续文本之间插入零宽空格(U+200B, &#8203;) 作为桥接，
+    防止公众号编辑器把内联边界重写成换行。
+    默认不启用：flatten_lists() 已把列表展开为 <p>，p 内 strong 本就安全；
+    实测零宽空格对 li 内的断行无效，反而污染 HTML 源码。仅在 --zwsp-bridge
+    显式开启时调用。"""
     return re.sub(r'(</strong>)(?=[^\s<])', r'\1&#8203;', html)
+
+
+def verify_html_balance(html):
+    """生成后核对常见标签开闭数量，不齐就打印警告（不改写内容）。
+    <p / <th 用 \\b 词边界：<pre> 不算 <p，<thead> 不算 <th。"""
+    pairs = [
+        ("p", r"<p\b", r"</p>"),
+        ("strong", r"<strong\b", r"</strong>"),
+        ("em", r"<em\b", r"</em>"),
+        ("div", r"<div\b", r"</div>"),
+        ("blockquote", r"<blockquote\b", r"</blockquote>"),
+        ("table", r"<table\b", r"</table>"),
+        ("thead", r"<thead\b", r"</thead>"),
+        ("tbody", r"<tbody\b", r"</tbody>"),
+        ("tr", r"<tr\b", r"</tr>"),
+        ("td", r"<td\b", r"</td>"),
+        ("th", r"<th\b", r"</th>"),
+        ("pre", r"<pre\b", r"</pre>"),
+        ("a", r"<a\b", r"</a>"),
+        ("sup", r"<sup\b", r"</sup>"),
+        ("span", r"<span\b", r"</span>"),
+    ] + [(f"h{i}", rf"<h{i}\b", rf"</h{i}>") for i in range(1, 7)]
+    bad = []
+    for name, op, cl in pairs:
+        n_open = len(re.findall(op, html))
+        n_close = len(re.findall(cl, html))
+        if n_open != n_close:
+            bad.append((name, n_open, n_close))
+    if bad:
+        print("⚠️  标签开闭数量不一致：")
+        for name, o, c in bad:
+            print(f"   {name}: 开{o} / 闭{c}")
+    else:
+        print("HTML标签平衡检查：通过")
+    return bad
 
 
 def suppress_dup_title(html, title):
@@ -985,6 +1021,8 @@ def main():
                     help="引用块：bar/quote（默认取主题 styles.quote.default）")
     ap.add_argument("--random", action="store_true",
                     help="对未显式指定的组件随机选择样式（显式参数优先）")
+    ap.add_argument("--zwsp-bridge", action="store_true",
+                    help="在 </strong> 后插入零宽空格桥接（默认关闭：会污染源码，且实测无效）")
     args = ap.parse_args()
 
     theme = load_theme(args.theme)
@@ -1041,11 +1079,11 @@ def main():
     # 5.4) 把 <ul>/<ol>/<li> 展开为 <p> + 项目符号（· / N.），
     #      彻底绕开 ueditor 把 li 内「加粗+裸文本」拆块导致的孤行换行
     html = flatten_lists(html, theme, list_style)
-    # 5.5) 短粗体标签后的全角冒号并进粗体，保持「标签：」整体加粗
+    # 5.5) 粗体后的全角冒号并进粗体，保持「短语：」整体加粗（不设字数上限）
     html = fix_bold_colon(html)
-    # 5.6) 在 </strong> 与后续正文间插入零宽空格(U+200B)桥接，
-    #      作为 p 内粗体边界的双保险（p 内 strong 本就安全）
-    html = fix_bold_break(html)
+    # 5.6) 零宽空格桥接：默认关闭，仅 --zwsp-bridge 显式开启时插入
+    if args.zwsp_bridge:
+        html = fix_bold_break(html)
     # 6) 抑制与标题重复的 h1
     html = suppress_dup_title(html, title)
     # 7) 还原公式（svg=矢量内联 / png=栅格图；失败回退原文）
@@ -1067,6 +1105,8 @@ def main():
         out = os.path.join(preview_dir,
                            os.path.splitext(os.path.basename(md_path))[0]
                            + ".wechat.html")
+    # 8) 生成后校验标签开闭数量，防止公众号编辑器丢闭标签
+    verify_html_balance(doc)
     with open(out, "w", encoding="utf-8") as f:
         f.write(doc)
     print(f"written: {out}")
