@@ -17,9 +17,9 @@ lang: zh-CN
 - **标题**：解析植物短链脱氢酶对1-龙脑的对映选择性的演化起源
 - **发表期刊**：Nature Communications
 - **发表时间**：2026年8月14日
-- **DOI**：https://doi.org/10.1038/s41467-026-76435-1
-- **单位**：格拉茨工业大学（奥地利）、柏林自由大学（德国）、佐治亚理工学院（美国）、乌普萨拉大学（瑞典）等
-- **引用格式**：Zuson, J., Helmer, C. P. O., Di Geronimo, B., Chánique, A. M., Kavčiaková, K., Teijeiro-Juiz, R., Brickel, S., Ramirez Molina, N., Drienovská, I., Kracher, D., Gaucher, E. A., Kamerlin, S. C. L., Loll, B., & Kourist, R. (2026). Deciphering the evolutionary origin of the enantioselectivity of short-chain dehydrogenases from plants toward 1-borneol. *Nature Communications*, *17*, 9858. https://doi.org/10.1038/s41467-026-76435-1
+- **单位**：格拉茨工业大学（奥地利）、柏林自由大学（德国）、佐治亚理工学院（美国）、乌普萨拉大学（瑞典）、佐治亚州立大学（美国）、阿姆斯特丹自由大学（荷兰）、隆德大学（瑞典）等
+- **引用格式**：Zuson, J., Helmer, C. P. O., Di Geronimo, B., ..., Gaucher, E. A., Kamerlin, S. C. L., Loll, B., & Kourist, R. (2026). Deciphering the evolutionary origin of the enantioselectivity of short-chain dehydrogenases from plants toward 1-borneol. *Nature Communications*, *17*, 9858. <https://doi.org/10.1038/s41467-026-76435-1>
+- 实验原始数据、祖先序列、预测结构及模拟体系：https://doi.org/10.5281/zenodo.18925996
 
 ## 结构总览与αFG构象
 
@@ -71,3 +71,12 @@ lang: zh-CN
 六种体系共24项距离中，只有N30_L111I对(+)-龙脑的$d_1$（5.4 Å）和N32_I111L对(−)-龙脑的$d_2$（5.3 Å）略微超过5 Å，其余都在阈值以内。**静态模型几乎对所有体系都给出了可反应的几何**。
 
 按这些距离排序，野生型中(+)-龙脑的$d_1$比(−)-龙脑短，与实验偏好一致；但N30_L111I中(−)-龙脑的$d_1$只有2.6 Å，(+)-龙脑反而是5.4 Å，而实验中该变体偏好氧化(+)-龙脑。**静态距离给出的排序与实验对不上**，单靠预测结构难以解释选择性差异，这也是正文转向经典MD与ML/MM采样结合构象的原因。
+
+## 原文内部不一致与本文取用口径
+
+主文与补充材料在几处细节上互相矛盾，正文统一按下列口径处理，避免这些勘误打断叙述：
+
+- **第97位残基的命名**：表1记作V97I，叙述中记作V97L。该位点与N30第111位Leu、N32第111位Ile为同源位点，本文按表1统一记作V97I。
+- **图8中两个催化距离的定义**：正文与图7以 $d_1$为氢负转移距离、 $d_2$为龙脑羟基与催化Tyr之间的距离，图8图注把两者写反，本文统一按正文定义。
+- **第159位残基的标注**：正文记作K159，图7与图8标注为Y159。SrBDH1的催化三联体为S156/Y169/K173，159并不在其中，本文只称其为活性位点残基。
+- **静态距离与实验选择性的关系**：Chai-1预测的催化距离排序与实验结果不符（见上一节），主文据此转向MD与ML/MM采样，具体原因集中放在这里说明。
