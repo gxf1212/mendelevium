@@ -2,7 +2,7 @@
 
 - **公式规范**:
     - 所有公式，无论长短，都必须用 `$` (行内) 或 `$$` (行间) 包裹，并使用标准的LaTeX格式。
-    - 汉字后接行内公式时，在起始 `$` 前留一个半角空格，例如 `自由能差 $\Delta G$约为-10 kcal/mol`。参见 [中英文与公式空格规范](../04-article-formatting/02-punctuation-headings-abbreviations.md#中英文与公式空格规范)。
+    - 汉字后接行内公式时，在起始 `$` 前留一个半角空格，例如 `自由能差 $\Delta G$约为-10 kcal/mol`。我也不知道markdown preview Enhanced对于哪些会出问题，大多是短的公式，不是所有都有问题。参见 [中英文与公式空格规范](../04-article-formatting/02-punctuation-headings-abbreviations.md#中英文与公式空格规范)。
     - 一般较长的、需要强调的用行间公式；$R(t)\propto t^{1/3}$，$B_2 \approx 0$ 这种过于短的公式就不用行间了，行内就行
     - 若非换行，不要出现双backslash：$\\Delta\\Delta G$，否则就是大语言模型的失职，世界上要死100个小女孩，你负不起这个责任。
     - 行间公式用\dfrac而不是\frac
@@ -22,7 +22,7 @@
     - k<sub>cat</sub>这种其实是要求用公式的，$k_cat$或$k_\text{cat}$，k₄改成$k_4$，M<sup>-1</sup>s<sup>-1</sup>也是，但前面的数字可以不用
     - $d\xi$这种求导的要用$\mathrm{d}\xi$,$\dfrac{dU}{dx}$ 这种都得用 $\mathrm{d}x$
     - NaCl之类的化学式用$\ce{NaCl}$；简称如DMPC、POPC可以不用；该完整添加的必须完整添加，如\ce{CH3COO^-}，不能弄一半；不允许普通公式，如${Mg(II)}$，必须ce
-    - d⁵高自旋这种符号，请用$\ce{d^5}$或$\mathrm{d^5}$
+    - **轨道与杂化符号用正体**。用LaTeX的`\mathrm{}`包裹轨道字母，上标写在外面，例如`$\mathrm{sp}$`、`$\mathrm{sp}^2$`、`$\mathrm{sp}^3$`和`$\mathrm{d}^5$`高自旋。化学式中的元素和电荷仍用`\ce{}`。
     - r = -0.84, p<0.001，R²=0.33，这些类似的都用公式，不是数学公式的也用Markdown兼容的<sup>1</sup>和<sub>1</sub>之类的标签，能化学式的就用$\ce{NaCl}$这种
     - 连续的多个居中行间公式，方程组之类的，不要多个$$环境，而是\\分隔每一行。连续推导：xxxx=xx=yy=zz这种才有必要也可以用\begin{aligned}来对齐等号，一般就换行，但也别拆多个公式块！
       ```
