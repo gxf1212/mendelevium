@@ -70,9 +70,15 @@ class BlogQualityChecker:
             '## 关键结论与批判性总结'
         ]
 
+        # 「核心结论」与「创新点」允许合并为「核心结论与创新点」一节，
+        # 合并标题可同时满足这两项，仍兼容分开书写的文章。
+        merged_conclusion = '### 核心结论与创新点' in self.body
         for section in required_sections:
-            if section not in self.body:
-                self.warnings.append(f"⚠️ 可能缺少章节: {section}")
+            if section in self.body:
+                continue
+            if merged_conclusion and section in ('### 核心结论', '### 创新点'):
+                continue
+            self.warnings.append(f"⚠️ 可能缺少章节: {section}")
 
         # 检查本文信息的完整性
         if '## 本文信息' in self.body:
