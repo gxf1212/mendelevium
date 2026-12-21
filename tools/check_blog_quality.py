@@ -301,8 +301,10 @@ class BlogQualityChecker:
             self.warnings.append(f"⚠️ 正文图片数量较多（{len(figures)}张），建议最多8张")
 
         # 检查图注完整性
+        # 装饰性横版插图按规则不写 caption（见 08-maintenance-and-interaction/02-translation.md），
+        # 图注数为 0 时属合法情况，不报；只有「部分图有图注、部分没有」才提醒，避免误报。
         figure_captions = re.findall(r'\*\*图S?\d+[：:][^*]+\*\*', body_no_code)
-        if len(figure_captions) != len(figures):
+        if figure_captions and len(figure_captions) != len(figures):
             self.warnings.append(
                 f"⚠️ 图片数量（{len(figures)}）与图注数量（{len(figure_captions)}）不匹配"
                 f"（Markdown {len(md_figures)} 张 + HTML <img> {len(html_figures)} 张）"
@@ -381,6 +383,32 @@ class BlogQualityChecker:
                     self.errors.append(r"❌ 发现多余转义符 \*，应直接使用 *")
                     break
 
+    def check_numeric_citations(self):
+        """检查正文里的数字引用编号 [24]、[25,26]、[3–5]、[8-13]。
+
+        翻译稿按 .claude/rules/08-maintenance-and-interaction/02-translation.md
+        不照搬 References，正文里的数字编号就成了悬空引用，读者无从查证，必须删除。
+        不误伤：脚注 [^6]、普通 Markdown 链接 [文字](url)、代码块、行内代码、公式。
+        """
+        # 只查正文，先剔除代码块、行内代码、公式与脚注
+        body_no_code = re.sub(r'```[\s\S]*?```', '', self.body)
+        body_no_code = re.sub(r'`[^`\n]*`', '', body_no_code)
+        body_no_code = re.sub(r'\$\$[\s\S]*?\$\$', '', body_no_code)
+        body_no_code = re.sub(r'\$[^$\n]*\$', '', body_no_code)
+        body_no_code = re.sub(r'\[\^[^\]]+\]', '', body_no_code)  # 脚注 [^6]
+
+        # 纯数字引用：方括号内只有数字、逗号、连字符、短横、空格
+        citation_re = re.compile(r'\[\d[\d,\-–\s]*\]')
+        hits = citation_re.findall(body_no_code)
+        # 排除 Markdown 链接文字 [1](url) 里的编号
+        hits = [h for h in hits if not re.search(re.escape(h) + r'\s*\(', body_no_code)]
+        if hits:
+            uniq = list(dict.fromkeys(hits))
+            self.errors.append(
+                f"❌ 正文残留数字引用编号 {uniq[:8]}{'…' if len(uniq) > 8 else ''}"
+                f"（共{len(hits)}处）：无参考文献列表时应删除，或改为作者姓名等可见文字"
+            )
+
     def check_word_compression(self):
         """检查生硬压缩词（见 .claude/rules/fix-ai-writing/03-word-completeness.md）"""
         # 只匹配规则明确点名的压缩写法，避免误报领域术语（检出率、待定、筛除等）
@@ -418,6 +446,7 @@ class BlogQualityChecker:
         self.check_length()
         self.check_title_words()
         self.check_qa_format()
+        self.check_numeric_citations()
         self.check_word_compression()
 
         return self.errors, self.warnings
