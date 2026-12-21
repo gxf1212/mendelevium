@@ -31,10 +31,15 @@ python3 tools/compress.py --overwrite
 
 | 输入目录 | 输出目录 | 用途 | 当前数量 |
 |----------|----------|------|----------|
-| `/mnt/f/Lenovo/Pictures/4K图片1080P/4K美女壁纸图片1080P` | `assets/img/4K_1080P_compressed` | 博客缩略图、封面图 | 250张 |
-| `/mnt/f/Lenovo/Pictures/Wallpaper` | `assets/img/Wallpaper_compressed` | 壁纸类图片 | 216张 |
+| `/mnt/f/Lenovo/Pictures/4K图片1080P/4K美女壁纸图片1080P` | `assets/img/4K_1080P_compressed` | 博客缩略图、封面图 | 313张 |
 | `assets/img/thumbnail` | `assets/img/thumbnail` | 通用缩略图（bricks.webp等） | 5张 |
 | `assets/img/thumbnail_mine` | `assets/img/thumbnail_mine` | 个人收藏缩略图 | 45张 |
+
+**不再作为压缩源**（2026-12-21 用户明确，以后一律不考虑）：
+- `/mnt/f/Lenovo/Pictures/Wallpaper`（226张）
+- `/mnt/f/Lenovo/Pictures/4K图片1080P/wallpapers` 及其 div 子目录（div7/9/11/13/14 等）
+
+需要新缩略图时，只从 `4K美女壁纸图片1080P` 取未处理过的原图（源目录 887 张，截至 2026-12-21 已处理 313 张，剩余 574 张）。
 
 ## 参数
 

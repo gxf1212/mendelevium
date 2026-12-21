@@ -70,6 +70,8 @@ This is a personal research blog sharing experiences in molecular dynamics, comp
 - 写一篇【科研简讯】栏目的，200行左右，框架类似，内容精简，每一行内容可以多点。挑重点、关键方法和结果来写，太不符合逻辑主线可以不放了
 - 写一篇【科研快讯】栏目的，125行以内，超级精简版本，只保留最核心的内容
 - @CLAUDE.md 逐条检查要求，其他rules，每个subagent负责一条rules，并行检查
+- @网页搜索 9月以来有没有类似这样的关于领域趋势的小综述、期刊规范之类的editorial、适合我当前博士生生涯相关的（科研圈一般性文章），可以直接翻译全文的这种，如https://gxf1212.github.io/mendelevium/Field%20Knowledge/Journals/2026-09-20-JCIM-Application-Note-%E6%8A%95%E7%A8%BF%E6%8C%87%E5%8D%97.html，https://gxf1212.github.io/mendelevium/Field%20Knowledge/Journals/2026-07-04-good-practices-for-simulation-studies-jpcb.html、https://gxf1212.github.io/mendelevium/Specific%20Sytems/Enzyme%20Engineering/2026-11-12-ai-enzyme-catalysis-review.html什么的
+- 对照PDF，检查内容准确性、websearch专业名词、AI味等等
 
 ## 可复用工具（tools/）
 
