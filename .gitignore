@@ -12,6 +12,7 @@ _pages/archive
 *py
 !tools/*.py
 !tools/wechat_html/*.py
+!tools/statistics/*.py
 tools/*.json
 tools/*.txt
 tools/__pycache__/
@@ -54,3 +55,8 @@ _pages/Techniques/AI/context.md
 job-search-doc/
 *__pycache__/
 tools/wechat_html/wechat_preview
+tools/statistics/from_content_analysis
+tools/statistics/data
+tools/statistics/reports
+tools/statistics/*.xls
+tools/statistics/*.xlsx

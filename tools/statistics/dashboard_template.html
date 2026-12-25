@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>东山月光下 · 公众号发文数据看板</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#f4f8f5;--panel:#ffffff;--ink:#1b2a22;--muted:#7b8c83;--line:#e3ece7;
+    --green:#0a9a63;--green-soft:#e8f6ee;--blue:#2f6fb0;--amber:#c2802a;
+    --red:#c85c5c;--shadow:0 1px 2px rgba(18,60,40,.04);
+  }
+  html{background:var(--bg)}
+  body{margin:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+  header.top{background:linear-gradient(135deg,#e7f6ee 0%,#f7fbf8 55%,#eef7f2 100%);border-bottom:1px solid var(--line)}
+  header.top .wrap{padding:22px 22px 0}
+  .head-row{display:flex;align-items:stretch;justify-content:space-between;gap:18px;flex-wrap:wrap}
+  .profile-card{display:block;width:390px;max-width:100%;height:auto;border-radius:12px;border:1px solid #d7e8de;box-shadow:0 2px 10px rgba(18,60,40,.06);background:#fff}
+  .head-info{flex:1;min-width:300px;display:flex;flex-direction:column;justify-content:center}
+  .qr-box{flex:none;width:142px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#fff;border:1px solid #d7e8de;border-radius:10px;padding:8px 8px 7px;box-shadow:var(--shadow)}
+  .qr-box img{display:block;width:116px;height:auto;border-radius:4px}
+  .qr-box span{display:block;margin-top:4px;font-size:11px;color:var(--green);white-space:nowrap}
+  h1{margin:0 0 6px;font-size:24px;letter-spacing:.2px;font-weight:700}
+  .sub{margin:0;color:var(--muted);font-size:12px}
+  .global-controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--muted)}
+  .global-controls select{border:1px solid #cfe1d7;background:#fff;border-radius:8px;padding:5px 9px;font-size:12px;color:var(--ink);outline:none;cursor:pointer}
+  .global-controls select:focus{border-color:var(--green)}
+  .chk{display:inline-flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap}
+  .chk input{accent-color:var(--green);cursor:pointer}
+  nav.tabs{display:flex;align-items:center;gap:4px;margin-top:16px;overflow-x:auto}
+  nav.tabs button{border:0;background:transparent;color:var(--muted);font-size:13px;font-family:inherit;padding:9px 15px 11px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:color .15s,border-color .15s,background .15s}
+  nav.tabs button:hover{color:var(--ink);background:rgba(255,255,255,.5)}
+  nav.tabs button.active{color:var(--green);border-bottom-color:var(--green);font-weight:600;background:rgba(255,255,255,.75)}
+  /* .wrap 用类选择器设了 padding:0 22px，会盖掉 main 元素选择器，这里必须写 main.wrap */
+  main.wrap{padding:26px 22px 46px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(174px,1fr));gap:12px;margin-bottom:12px}
+  .kpis.k2{margin-bottom:16px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 15px;box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s}
+  .kpi:hover{transform:translateY(-2px);box-shadow:0 4px 14px rgba(18,60,40,.07)}
+  .k-label{margin:0;font-size:12px;color:var(--muted)}
+  .k-val{margin:4px 0 2px;font-size:24px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+  .k-val small{font-size:12px;font-weight:500;color:var(--muted);margin-left:2px}
+  .k-sub{margin:0;font-size:11px;color:var(--muted)}
+  .tabpane{display:none}
+  .tabpane.active{display:block;animation:fadeUp .2s ease}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 20px 18px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .panel-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+  .panel-head h2{margin:0;font-size:16px}
+  .panel-head p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+  .chart svg{width:100%;height:auto;display:block;overflow:visible}
+  .chart svg text{font-family:inherit}
+  .chart svg circle,.chart svg rect,.chart svg path{transition:opacity .15s}
+  .chart svg circle:hover,.chart svg rect:hover{opacity:.95;cursor:pointer}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid2 .panel{margin-bottom:14px}
+  @media(max-width:940px){.grid2{grid-template-columns:1fr}}
+  .seg{display:inline-flex;background:#f0f6f2;border:1px solid var(--line);border-radius:9px;padding:2px;gap:2px;flex-wrap:wrap}
+  .seg button{border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:11px;padding:4px 9px;border-radius:7px;cursor:pointer;transition:background .15s,color .15s}
+  .seg button.active{background:#fff;color:var(--green);font-weight:600;box-shadow:0 1px 3px rgba(18,60,40,.08)}
+  .toplist{list-style:none;margin:8px 0 0;padding:0}
+  .toplist li{display:grid;grid-template-columns:22px minmax(0,1fr) 104px;gap:6px 10px;align-items:center;padding:7px 0;border-top:1px dashed var(--line)}
+  .toplist li:first-child{border-top:0}
+  .rank{font-size:12px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+  .tl-main{min-width:0}
+  .tl-title{display:block;color:var(--ink);text-decoration:none;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tl-title:hover{color:var(--green)}
+  .tl-bar{height:6px;background:#eef4f0;border-radius:999px;margin-top:5px;overflow:hidden}
+  .tl-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#8fd7b6,#3bb884)}
+  .tl-val{text-align:right;font-variant-numeric:tabular-nums;font-size:12px;color:var(--ink);font-weight:600}
+  .tl-val em{display:block;font-style:normal;font-size:11px;color:var(--muted);font-weight:400}
+  .badge{display:inline-block;font-size:10px;line-height:1;padding:3px 5px;border-radius:5px;background:#fdf1e2;color:var(--amber);margin-left:5px;vertical-align:1px;font-weight:500}
+  .badge.old{background:#eef2fb;color:#4c6fb0}
+  .badge.new{background:var(--green-soft);color:var(--green)}
+  .table-wrap{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:500;font-size:12px;white-space:nowrap;user-select:none}
+  th[data-key]{cursor:pointer}
+  th[data-key]:hover{color:var(--ink)}
+  th .arrow{font-size:10px;color:var(--green);margin-left:3px}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  td.c-month,td.c-time,td.c-format{white-space:nowrap;color:var(--muted)}
+  td.c-title{min-width:300px}
+  td.c-title a{color:var(--ink);text-decoration:none}
+  td.c-title a:hover{color:var(--green);text-decoration:underline}
+  tbody tr:hover{background:#fafcfa}
+  tfoot td{padding:9px 8px;border-top:2px solid #cfe1d7;border-bottom:0;background:#f7fbf8;font-weight:600;color:var(--ink);white-space:nowrap;position:sticky;bottom:0}
+  tfoot td.c-title{white-space:normal;font-weight:500;color:var(--muted)}
+  .tools{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+  .tools input[type=search],.tools select{border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:12px;outline:none;min-width:150px;color:var(--ink);background:#fff}
+  .tools input[type=search]:focus,.tools select:focus{border-color:#9ed9be}
+  .tools button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font-size:12px;color:var(--muted);cursor:pointer;font-family:inherit}
+  .tools button:hover{color:var(--green);border-color:#9ed9be}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11px;color:var(--muted);margin-top:4px}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:0}
+  .legend .hollow{background:transparent!important;border:1px dashed currentColor}
+  .cloud{width:100%;display:block}
+  .cloud text{font-family:'Microsoft YaHei','PingFang SC',sans-serif;cursor:pointer;transition:opacity .15s}
+  .cloud text:hover{opacity:.65}
+  .kwtable tbody tr{cursor:pointer}
+  .checks{list-style:none;margin:0;padding:0}
+  .checks li{display:flex;gap:9px;padding:8px 0;border-top:1px dashed var(--line);font-size:12px}
+  .checks li:first-child{border-top:0}
+  .checks .tag{flex:none;font-size:10px;line-height:1.5;padding:2px 6px;border-radius:5px;font-weight:600}
+  .checks .ok .tag{background:var(--green-soft);color:var(--green)}
+  .checks .warn .tag{background:#fdf1e2;color:var(--amber)}
+  .checks .info .tag{background:#eef2f8;color:#4c6fb0}
+  .notes{font-size:12px;color:var(--muted);background:#fbfdfc;border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+  .notes strong{color:var(--ink)}
+  .notes ul{margin:6px 0 0;padding-left:18px}
+  .notes li{margin:5px 0}
+  .notes code{background:#eef4f0;border-radius:4px;padding:1px 5px;font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#2f6f5a}
+  .insight{background:linear-gradient(135deg,#f0faf4,#f8fcf9);border:1px solid #d7ecdf;border-radius:12px;padding:12px 16px;font-size:12px;color:#416254;margin-top:10px}
+  .insight b{color:var(--green)}
+  .tip{position:fixed;z-index:30;pointer-events:none;background:rgba(27,42,34,.94);color:#fff;border-radius:8px;padding:7px 10px;font-size:12px;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.16);white-space:nowrap;opacity:0;transition:opacity .1s}
+  .tip.show{opacity:1}
+  .tip b{font-size:14px;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="head-row">
+      <div class="qr-box" id="qrBox">
+        <img src="__QR_IMG__" alt="东山月光下二维码">
+        <span>微信扫码关注</span>
+      </div>
+      <div class="head-info">
+        <h1>公众号发文数据看板</h1>
+        <p class="sub" id="metaLine"></p>
+        <div class="global-controls">
+          <label>时间范围 <select id="range"><option value="all">全部</option><option value="12m">最近12个月</option><option value="2026">2026年</option><option value="2025">2025年</option></select></label>
+          <label class="chk" title="阅读、分享、完读与标题分析只统计发表满30天且快照在30天后的文章；粉丝触达不受此开关影响"><input type="checkbox" id="matureOnly" checked> 仅已定型文章</label>
+        </div>
+      </div>
+      <img class="profile-card" src="__PROFILE_IMG__" alt="东山月光下公众号资料">
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-tab="overview" class="active">总览</button>
+      <button data-tab="audience">粉丝与触达</button>
+      <button data-tab="content">内容与标题</button>
+      <button data-tab="articles">文章明细</button>
+      <button data-tab="coverage">覆盖与口径</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="kpis" id="kpis"></section>
+  <section class="kpis k2" id="kpis2"></section>
+
+  <!-- 总览 -->
+  <div class="tabpane active" id="pane-overview">
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>月度走势</h2>
+          <p>柱子是当月发文篇数；折线可以切换指标，默认看中位阅读，免得一两篇爆款把平均值拉高</p>
+        </div>
+        <div class="seg" id="metricSeg">
+          <button data-m="median" class="active">中位阅读</button>
+          <button data-m="mean">篇均阅读</button>
+          <button data-m="total">总阅读</button>
+          <button data-m="shares">分享人数</button>
+          <button data-m="finish">中位完读率</button>
+        </div>
+      </div>
+      <div class="chart" id="monthly"></div>
+    </section>
+
+    <div class="grid2">
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>阅读Top12</h2>
+            <p>标题下面那行灰字，依次是分享人数和阅读后关注人数</p>
+          </div>
+        </div>
+        <ol class="toplist" id="toplist"></ol>
+      </section>
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>传播 × 完读</h2>
+            <p>横轴阅读人数（对数），纵轴阅读完成率，气泡越大分享越多；虚线圈为未满30天</p>
+          </div>
+        </div>
+        <div class="chart" id="scatter"></div>
+        <div class="legend" id="scatterLegend"></div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>月度汇总</h2>
+          <p>发文篇数和末次送达人数按月内全部文章算，其余指标跟着上面的筛选走（默认只算已定型文章）</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="monthTable">
+          <thead><tr>
+            <th>月份</th><th class="num">发文篇数</th><th class="num">定型篇数</th>
+            <th class="num">篇均阅读</th><th class="num">中位阅读</th><th class="num">总阅读</th>
+            <th class="num">分享合计</th><th class="num">阅读后关注</th><th class="num">中位完读率</th>
+            <th class="num">末次送达人数</th>
+          </tr></thead>
+          <tbody></tbody>
+          <tfoot></tfoot>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- 粉丝与触达 -->
+  <div class="tabpane" id="pane-audience">
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>送达人数走势（近似粉丝规模）</h2>
+          <p>「送达人数」是群发时真正收到推送的粉丝数，不含设置了屏蔽消息的人；同一天发多篇就取均值。这个数可以大致当作当时的粉丝规模</p>
+        </div>
+        <div class="seg" id="deliverSeg">
+          <button data-m="all" class="active">按每篇</button>
+          <button data-m="month">按月取末次</button>
+        </div>
+      </div>
+      <div class="chart" id="followerTrend"></div>
+      <div class="legend" id="followerLegend"></div>
+    </section>
+
+    <div class="grid2">
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>月度净增与环比</h2>
+            <p>拿当月最后一篇的送达人数减去上月最后一篇，估算这个月净增了多少粉丝；环比是净增除以上月送达人数</p>
+          </div>
+        </div>
+        <div class="chart" id="followerGrowth"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>月度阅读后关注与转化率</h2>
+            <p>柱子是当月「阅读后关注」人数合计，折线是这些人占当月阅读人数的比例</p>
+          </div>
+        </div>
+        <div class="chart" id="followChart"></div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>粉丝规模 × 阅读表现</h2>
+          <p>横轴是送达人数（大致相当于当时粉丝数），纵轴是阅读人数，虚线是中位数参考；用来看粉丝涨了以后，阅读有没有跟着涨</p>
+        </div>
+      </div>
+      <div class="chart" id="fanScatter"></div>
+      <div class="legend" id="fanLegend"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>月度触达与涨粉汇总</h2>
+          <p>「阅读/送达」是阅读人数除以送达人数。分享会把文章带到非粉丝那里，所以这个比值只能粗略反映触达效率</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="audienceTable">
+          <thead><tr>
+            <th>月份</th><th class="num">发文篇数</th><th class="num">末次送达人数</th>
+            <th class="num">月净增</th><th class="num">环比增长</th>
+            <th class="num">篇均阅读</th><th class="num">阅读/送达</th>
+            <th class="num">阅读后关注</th><th class="num">关注转化率</th>
+          </tr></thead>
+          <tbody></tbody>
+          <tfoot></tfoot>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- 内容与标题 -->
+  <div class="tabpane" id="pane-content">
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>标题词云</h2>
+          <p>词越大，出现在标题里的文章越多；绿色的词篇均阅读高于当前整体，点一下就能在「文章明细」里筛出对应文章</p>
+        </div>
+        <div class="tools"><span id="cloudCount"></span></div>
+      </div>
+      <div class="chart" id="wordcloud"></div>
+    </section>
+
+    <div class="grid2">
+      <section class="panel">
+        <div class="panel-head">
+          <div><h2>标题高频词表现</h2><p>只列出现至少2篇的词；点词可以筛出相关文章</p></div>
+        </div>
+        <div class="table-wrap" style="max-height:420px;overflow-y:auto">
+          <table class="kwtable" id="kwTable">
+            <thead><tr><th>词</th><th class="num">篇数</th><th class="num">篇均阅读</th><th class="num">相对整体</th></tr></thead>
+            <tbody></tbody>
+            <tfoot></tfoot>
+          </table>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-head">
+          <div><h2>【】栏目与标签表现</h2><p>统计标题里带【】的栏目和标签</p></div>
+        </div>
+        <div class="table-wrap" style="max-height:420px;overflow-y:auto">
+          <table class="kwtable" id="tagTable">
+            <thead><tr><th>标签</th><th class="num">篇数</th><th class="num">篇均阅读</th><th class="num">相对整体</th></tr></thead>
+            <tbody></tbody>
+            <tfoot></tfoot>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <section class="insight" id="contentInsight"></section>
+  </div>
+
+  <!-- 文章明细 -->
+  <div class="tabpane" id="pane-articles">
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>全部文章</h2>
+          <p>点表头可以排序，也可以按标题、月份、导出格式筛选</p>
+        </div>
+        <div class="tools">
+          <input id="q" type="search" placeholder="搜索标题…">
+          <select id="fMonth"><option value="">全部月份</option></select>
+          <select id="fFormat"><option value="">全部格式</option><option value="new">新版（30天）</option><option value="old">旧版（7天）</option></select>
+          <button id="resetFilter" type="button">重置</button>
+          <span id="rowcount"></span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="articles">
+          <thead><tr>
+            <th data-key="month">月份</th>
+            <th data-key="title">标题</th>
+            <th data-key="publishAt">发表时间</th>
+            <th data-key="reads" class="num">阅读人数</th>
+            <th data-key="shares" class="num">分享人数</th>
+            <th data-key="newFollows" class="num">阅读后关注</th>
+            <th data-key="delivered" class="num">送达人数</th>
+            <th data-key="finishRate" class="num">阅读完成率</th>
+            <th data-key="shareRate" class="num">分享率</th>
+            <th data-key="statsUntil">统计截至</th>
+            <th data-key="format">格式</th>
+          </tr></thead>
+          <tbody></tbody>
+          <tfoot></tfoot>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- 覆盖与口径 -->
+  <div class="tabpane" id="pane-coverage">
+    <section class="panel">
+      <div class="panel-head">
+        <div><h2>覆盖检查</h2><p>每次跑脚本都会核对导出文件的时间范围，有空档、重叠或没及时更新就在这里提示</p></div>
+      </div>
+      <ul class="checks" id="checks"></ul>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div><h2>导出文件清单</h2><p>脚本每次都会重读目录里的全部 xls，按文章链接和快照日存进本地库</p></div>
+      </div>
+      <div class="table-wrap">
+        <table id="filesTable">
+          <thead><tr>
+            <th>文件名</th><th>发表日期区间</th><th>区间来源</th>
+            <th>快照日</th><th>快照来源</th><th class="num">篇数</th><th>格式</th>
+          </tr></thead>
+          <tbody></tbody>
+          <tfoot></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <section class="notes">
+      <strong>导出时间与「后来的阅读量」</strong>
+      <ul>
+        <li>后台「内容分析」只统计<strong>发表后的一小段固定时间</strong>：2025-11-01 之前发表的文章走旧版口径（通常是发表后7天），之后是新版口径（发表后30天）。<strong>这段时间一过，文章页上的数字还会慢慢涨，但后台导出的表不会跟着涨</strong>，本地库自然也不会自动更新。</li>
+        <li>想补上老文章后来的阅读量，就去后台重新导出<strong>包含那篇文章发表日期</strong>的那一段明细，丢进 <code>from_content_analysis/</code>，再跑一次脚本。同一篇文章的新数据会按链接覆盖旧快照。</li>
+        <li>重导同一段日期时有两种存法：直接覆盖同名文件，<strong>旧快照会被新数据替换</strong>（快照日按文件修改时间算）；如果想留下不同日期的快照做对比，就另存成 <code>total_1780249219_1785519619_20261225.xls</code> 这样带 <code>_YYYYMMDD</code> 后缀的名字，脚本会按后缀认快照日。</li>
+        <li>比较省心的做法：每篇发文满30天时导出一次所在区间，这时数据基本定型；之后再按月或按季度重导近几个月的区间，看看老文章还能带来多少阅读。单次最多导两个月，相邻文件在同一天有重叠是正常的，脚本会按文章链接去重。</li>
+      </ul>
+      <strong style="display:block;margin-top:12px">口径与字段说明</strong>
+      <ul>
+        <li><strong>新旧分段（2025-11-01）</strong>：旧版从后台「查看历史数据」导出，列有「总阅读人数、总阅读次数、总分享人数、总分享次数、送达阅读率」；新版改成「阅读人数、分享人数」，多了「送达完成率」。两边的统计窗口和列名都变了，所以跨这条线主要看走势，不要把数字直接放一起比大小。旧版没有「送达完成率」是正常的。</li>
+        <li><strong>送达人数 ≈ 当时粉丝数</strong>：群发时成功送达的人数，不含屏蔽了消息的用户，可以近似当作当时能收到推送的粉丝规模。同一天推多篇时每篇的送达人数一样，看粉丝走势可以切到「按月取末次」，或保持「按每篇」让同日取均值。</li>
+        <li><strong>已定型</strong>：按这份导出的快照日算，文章发表满30天，而且导出区间把这30天都覆盖了。没满30天的文章数字还没长齐，默认不算进各项统计，免得跟老文章比不公平；想看全部请到「文章明细」。</li>
+        <li><strong>去重</strong>：跨月1日发的文章常会同时出现在相邻两份导出里，脚本按文章链接去重，保留较新的那一份；标题相同但确实是两篇的（上下篇、重发）不合并。</li>
+        <li><strong>暂缺字段</strong>：点赞、在看（爱心赞）、收藏、留言不在这张表里，需要从「已通知内容」明细或「发表记录」页另外导出。</li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<div class="tip" id="tip"></div>
+
+<script>
+const DATA = __DATA_JSON__;
+const A = DATA.articles.map((a, i) => Object.assign({ idx: i, shareRate: a.reads > 0 ? a.shares / a.reads : null, followRate: a.reads > 0 ? a.newFollows / a.reads : null }, a));
+const PALETTE = ["#3f9d8a","#5b8fd6","#6dbb7a","#c7a83e","#d4885f","#9a7bd1","#dd7f9c","#5a9e6f","#b06a8b","#4f8fb0","#a3a343","#c96f6f"];
+
+const sum = arr => arr.reduce((s, v) => s + v, 0);
+const median = arr => { if (!arr.length) return null; const b = [...arr].sort((x,y)=>x-y), n = b.length; return n%2 ? b[(n-1)/2] : (b[n/2-1]+b[n/2])/2; };
+const fmt = (n, d = 0) => n == null || Number.isNaN(n) ? "—" : Number(n).toLocaleString("zh-CN", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = v => v == null ? "—" : (v * 100).toFixed(1) + "%";
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const monthLabel = m => Number(m.slice(5)) + "月";
+const monthFullName = m => m.replace("-", "年") + "月";
+const shortTitle = t => t.length > 34 ? t.slice(0, 33) + "…" : t;
+
+/* ---------- 状态与筛选 ---------- */
+const state = { range: "all", matureOnly: true, metric: "median", deliverMode: "all", sortKey: "publishAt", sortDir: -1 };
+function inRange(a) {
+  if (state.range === "all") return true;
+  if (state.range === "2025" || state.range === "2026") return a.month.startsWith(state.range);
+  if (state.range === "12m") {
+    const end = DATA.latestSnapshot ? new Date(DATA.latestSnapshot + "T00:00:00") : new Date();
+    const from = new Date(end.getFullYear(), end.getMonth() - 11, 1);
+    return a.publishAt >= from.toISOString().slice(0, 10);
+  }
+  return true;
+}
+function visibleAll() { return A.filter(inRange); }
+function visiblePerf() { return visibleAll().filter(a => !state.matureOnly || a.mature); }
+function monthsOf(list) { return [...new Set(list.map(a => a.month))].sort(); }
+const monthColor = (m, months) => PALETTE[Math.max(0, months.indexOf(m)) % PALETTE.length];
+
+/* ---------- 元信息 ---------- */
+(function renderMeta() {
+  const dates = A.map(a => a.publishAt).sort();
+  document.getElementById("metaLine").innerHTML =
+    "覆盖 " + dates[0].slice(0,7) + " ~ " + dates[dates.length-1].slice(0,7) + " · 共 " + A.length + " 篇" +
+    "<br>快照截至 " + DATA.latestSnapshot + " · 生成于 " + DATA.generatedAt;
+})();
+
+/* ---------- KPI ---------- */
+function renderKpis() {
+  const all = visibleAll(), perf = visiblePerf();
+  const reads = perf.map(a => a.reads), readSum = sum(reads), shares = sum(perf.map(a => a.shares));
+  const follows = sum(perf.map(a => a.newFollows));
+  const fins = perf.map(a => a.finishRate).filter(v => v != null);
+  const delivs = [...all].filter(a => a.delivered != null).sort((a,b) => a.publishAt.localeCompare(b.publishAt));
+  const lastDeliv = delivs.length ? delivs[delivs.length - 1] : null;
+  const matureCnt = all.filter(a => a.mature).length;
+  const card = c => '<div class="kpi"><p class="k-label">' + c.k + '</p><p class="k-val">' + c.v + '<small>' + c.u + '</small></p><p class="k-sub">' + c.s + '</p></div>';
+  // 第一行：总体类（不看文章质量，先看总盘子）
+  const totalCards = [
+    { k:"发文篇数", v:fmt(all.length), u:"篇", s:"已定型 " + matureCnt + " 篇 · 未定型 " + (all.length - matureCnt) + " 篇" },
+    { k:"总阅读人数", v:fmt(readSum), u:"人", s:"累计 " + perf.length + " 篇 · " + (state.matureOnly ? "仅已定型" : "含未定型") },
+    { k:"总分享人数", v:fmt(shares), u:"人", s:"分享率 " + pct(readSum ? shares / readSum : null) },
+    { k:"最新送达人数", v:fmt(lastDeliv ? lastDeliv.delivered : null), u:"人", s:"近似粉丝规模 · " + (lastDeliv ? lastDeliv.month : "—") }
+  ];
+  // 第二行：单篇表现与转化
+  const perfCards = [
+    { k:"阅读后关注", v:fmt(follows), u:"人", s:"篇均 " + fmt(perf.length ? follows / perf.length : 0, 1) + " 人" },
+    { k:"关注转化率", v:pct(readSum ? follows / readSum : null), u:"", s: readSum ? "每千次阅读约 " + fmt(follows / readSum * 1000, 1) + " 人关注" : "—" },
+    { k:"篇均阅读", v:fmt(reads.length ? readSum / reads.length : 0), u:"人", s:"中位 " + fmt(median(reads)) + " 人" },
+    { k:"中位完读率", v:pct(median(fins)), u:"", s:"定型文章阅读完成率中位数" }
+  ];
+  document.getElementById("kpis").innerHTML = totalCards.map(card).join("");
+  document.getElementById("kpis2").innerHTML = perfCards.map(card).join("");
+}
+
+/* ---------- 通用 SVG 折线/柱 ---------- */
+function dualChart(elId, months, bars, line, opts) {
+  const W = 880, H = 300, L = 56, R = 58, T = 26, B = 46;
+  const iw = W - L - R, ih = H - T - B;
+  const maxB = Math.max(...bars, 1) * 1.25;
+  const vals = line.filter(v => v != null);
+  const maxL = Math.max(...vals, opts.minLine || 1) * 1.25;
+  const band = iw / Math.max(1, months.length);
+  const yB = v => T + ih - v / maxB * ih;
+  const yL = v => T + ih - v / maxL * ih;
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img">';
+  for (let i = 0; i <= 4; i++) {
+    const y = T + ih * i / 4;
+    s += '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="#e6eeea"/>';
+    s += '<text x="'+(L-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="#94a39b">'+fmt(maxB*(4-i)/4)+'</text>';
+    if (opts.lineFmt) s += '<text x="'+(W-R+8)+'" y="'+(y+4)+'" font-size="11" fill="#2f6fb0">'+opts.lineFmt(maxL*(4-i)/4)+'</text>';
+  }
+  s += '<text x="'+L+'" y="'+(T-10)+'" font-size="11" fill="#3f7a62">'+esc(opts.barName)+'</text>';
+  s += '<text x="'+(W-R)+'" y="'+(T-10)+'" text-anchor="end" font-size="11" fill="#2f6fb0">'+esc(opts.lineName)+'</text>';
+  months.forEach((m, i) => {
+    const cx = L + band*(i+0.5), w = Math.min(46, band*0.46), h = bars[i]/maxB*ih, y = T+ih-h;
+    s += '<rect x="'+(cx-w/2)+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6" fill="#c6ead8"><title>'+monthFullName(m)+' · '+opts.barName+' '+fmt(bars[i])+'</title></rect>';
+    s += '<text x="'+cx+'" y="'+(y-5)+'" text-anchor="middle" font-size="10" fill="#3f7a62">'+fmt(bars[i])+'</text>';
+  });
+  const pts = [];
+  months.forEach((m,i) => { if (line[i] != null) pts.push([L+band*(i+0.5), yL(line[i]), i]); });
+  if (pts.length > 1) s += '<polyline fill="none" stroke="#2f6fb0" stroke-width="2" stroke-linejoin="round" points="'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')+'"/>';
+  pts.forEach(([cx,y,i]) => {
+    const v = line[i], lbl = opts.lineFmt ? opts.lineFmt(v) : fmt(v);
+    s += '<circle cx="'+cx.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="4.5" fill="#fff" stroke="#2f6fb0" stroke-width="2"><title>'+monthFullName(months[i])+' · '+opts.lineName+' '+lbl+'</title></circle>';
+    s += '<text x="'+cx.toFixed(1)+'" y="'+(y-11).toFixed(1)+'" text-anchor="middle" font-size="10" fill="#2f6fb0">'+lbl+'</text>';
+  });
+  const lstep = Math.max(1, Math.ceil(months.length / 10));
+  months.forEach((m,i) => {
+    const cx = L+band*(i+0.5);
+    if (i === months.length-1 || (i % lstep === 0 && i < months.length-2))
+      s += '<text x="'+cx+'" y="'+(H-B+20)+'" text-anchor="middle" font-size="11" fill="#54655c">'+(months.length > 14 ? m.slice(2,4)+"/"+m.slice(5) : monthLabel(m))+'</text>';
+    if (line[i] == null) s += '<text x="'+cx+'" y="'+(H-B+35)+'" text-anchor="middle" font-size="10" fill="#b6c3bc">无</text>';
+  });
+  s += '</svg>';
+  document.getElementById(elId).innerHTML = s;
+}
+
+/* ---------- 总览：月度走势 ---------- */
+function renderMonthly() {
+  const perf = visiblePerf(), all = visibleAll(), months = monthsOf(all);
+  const bars = months.map(m => all.filter(a => a.month === m).length);
+  const line = months.map(m => {
+    const v = perf.filter(a => a.month === m);
+    if (!v.length) return null;
+    if (state.metric === "median") return median(v.map(a => a.reads));
+    if (state.metric === "mean") return sum(v.map(a => a.reads)) / v.length;
+    if (state.metric === "total") return sum(v.map(a => a.reads));
+    if (state.metric === "shares") return sum(v.map(a => a.shares));
+    if (state.metric === "finish") { const f = v.map(a=>a.finishRate).filter(x=>x!=null); return f.length ? median(f) : null; }
+    return null;
+  });
+  const names = { median:"中位阅读", mean:"篇均阅读", total:"总阅读", shares:"分享人数", finish:"中位完读率" };
+  dualChart("monthly", months, bars, line, {
+    barName:"发文篇数", lineName:names[state.metric],
+    lineFmt: state.metric === "finish" ? v => (v*100).toFixed(0) + "%" : v => fmt(v),
+    minLine: state.metric === "finish" ? 0.05 : 1
+  });
+}
+
+/* ---------- 总览：Top12 ---------- */
+function renderTop() {
+  const top = [...visiblePerf()].sort((x,y) => y.reads - x.reads).slice(0, 12);
+  const maxR = Math.max(...top.map(a => a.reads), 1);
+  document.getElementById("toplist").innerHTML = top.map((a, i) =>
+    '<li><span class="rank">'+(i+1)+'</span><div class="tl-main">'+
+    '<a class="tl-title" href="'+esc(a.url)+'" target="_blank" rel="noopener" title="'+esc(a.title)+'">'+esc(a.title)+'</a>'+
+    '<div class="tl-bar"><i style="width:'+(a.reads/maxR*100).toFixed(1)+'%"></i></div></div>'+
+    '<span class="tl-val">'+fmt(a.reads)+'<em>分享 '+fmt(a.shares)+' · 关注 '+fmt(a.newFollows)+'</em></span></li>'
+  ).join("");
+}
+
+/* ---------- 总览：传播×完读散点 ---------- */
+function scatterChart(elId, legendId, list, xKey, yKey, sizeKey, xLabel, yLabel, opts) {
+  const pts = list.filter(a => a[xKey] > 0 && a[yKey] != null);
+  const W = 620, H = 340, L = 52, R = 18, T = 18, B = 48;
+  const iw = W - L - R, ih = H - T - B;
+  const months = monthsOf(list);
+  if (!pts.length) { document.getElementById(elId).innerHTML = '<p style="color:var(--muted);font-size:12px">当前筛选下没有可绘制的数据</p>'; if (legendId) document.getElementById(legendId).innerHTML = ""; return; }
+  const xmax = Math.max(...pts.map(p => p[xKey]), 10) * 1.25;
+  const lmin = Math.log10(1), lmax = Math.log10(xmax);
+  const ymax = opts.pctY ? Math.max(0.3, Math.ceil(Math.max(...pts.map(p=>p[yKey]))*10+1)/10) : Math.max(...pts.map(p=>p[yKey])) * 1.2;
+  const X = v => L + (Math.log10(Math.max(1, v)) - lmin)/(lmax - lmin)*iw;
+  const Y = v => T + ih - v/ymax*ih;
+  let s = '<svg viewBox="0 0 '+W+' '+H+'" role="img">';
+  for (let t = 0; t <= 4; t++) {
+    const y = T + ih*t/4, val = ymax*(4-t)/4;
+    s += '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="#e6eeea"/>';
+    s += '<text x="'+(L-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="#94a39b">'+(opts.pctY ? (val*100).toFixed(0)+"%" : fmt(val))+'</text>';
+  }
+  [10,100,1000,10000].forEach(t => {
+    if (t > xmax) return;
+    const x = X(t);
+    s += '<line x1="'+x+'" x2="'+x+'" y1="'+T+'" y2="'+(T+ih)+'" stroke="#eef3f0"/>';
+    s += '<text x="'+x+'" y="'+(H-B+20)+'" text-anchor="middle" font-size="11" fill="#94a39b">'+fmt(t)+'</text>';
+  });
+  s += '<text x="'+(W-R)+'" y="'+(H-B+37)+'" text-anchor="end" font-size="11" fill="#8a9a91">'+esc(xLabel)+'</text>';
+  const medX = median(pts.map(p=>p[xKey])), medY = median(pts.map(p=>p[yKey]));
+  if (medX) s += '<line x1="'+X(medX)+'" x2="'+X(medX)+'" y1="'+T+'" y2="'+(T+ih)+'" stroke="#b9c9c0" stroke-dasharray="4 4"/>';
+  if (medY != null) s += '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(medY)+'" y2="'+Y(medY)+'" stroke="#b9c9c0" stroke-dasharray="4 4"/>';
+  [...pts].sort((a,b) => (b[sizeKey]||0) - (a[sizeKey]||0)).forEach(p => {
+    const r = Math.min(15, 3 + Math.sqrt(p[sizeKey]||0)*0.7);
+    const c = monthColor(p.month, months);
+    const tip = p.title + "\n" + p.publishAt + " · " + xLabel + " " + fmt(p[xKey]) + " · " + yLabel + " " + (opts.pctY ? pct(p[yKey]) : fmt(p[yKey])) + " · 分享 " + fmt(p.shares) + (p.mature ? "" : "（未定型）");
+    s += '<circle cx="'+X(p[xKey]).toFixed(1)+'" cy="'+Y(p[yKey]).toFixed(1)+'" r="'+r.toFixed(1)+'" fill="'+c+'" fill-opacity="'+(p.mature?0.72:0.28)+'" stroke="'+c+'" stroke-width="'+(p.mature?0:1.4)+'"'+(p.mature?'':' stroke-dasharray="3 3"')+'><title>'+esc(tip)+'</title></circle>';
+  });
+  s += '</svg>';
+  document.getElementById(elId).innerHTML = s;
+  if (legendId) document.getElementById(legendId).innerHTML =
+    '<span>颜色按发表时间：' + esc(months[0]) + ' → ' + esc(months[months.length-1]) +
+    ' <i style="width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,' + PALETTE.slice(0,6).join(",") + ');vertical-align:1px"></i></span>' +
+    '<span><i class="hollow" style="color:#9aa8a1"></i>虚线圈：未定型</span>';
+}
+
+/* ---------- 总览：月度汇总表 ---------- */
+function renderMonthTable() {
+  const all = visibleAll(), perf = visiblePerf(), months = monthsOf(all);
+  document.querySelector("#monthTable tbody").innerHTML = months.map(m => {
+    const g = all.filter(a => a.month === m), gm = perf.filter(a => a.month === m);
+    const reads = gm.map(a => a.reads), fins = gm.map(a => a.finishRate).filter(v => v != null);
+    const deliv = g.filter(a => a.delivered != null).sort((a,b)=>a.publishAt.localeCompare(b.publishAt));
+    return '<tr><td>'+m+'</td><td class="num">'+g.length+'</td><td class="num">'+gm.length+'</td>'+
+      '<td class="num">'+fmt(reads.length ? sum(reads)/reads.length : null)+'</td>'+
+      '<td class="num">'+fmt(median(reads))+'</td><td class="num">'+fmt(sum(reads))+'</td>'+
+      '<td class="num">'+fmt(sum(gm.map(a=>a.shares)))+'</td>'+
+      '<td class="num">'+fmt(sum(gm.map(a=>a.newFollows)))+'</td>'+
+      '<td class="num">'+pct(median(fins))+'</td>'+
+      '<td class="num">'+fmt(deliv.length ? deliv[deliv.length-1].delivered : null)+'</td></tr>';
+  }).join("");
+  // 总计行
+  const reads = perf.map(a => a.reads), fins = perf.map(a => a.finishRate).filter(v => v != null);
+  const delivAll = all.filter(a => a.delivered != null).sort((a,b) => a.publishAt.localeCompare(b.publishAt));
+  document.querySelector("#monthTable tfoot").innerHTML =
+    '<tr><td>合计</td><td class="num">'+all.length+'</td><td class="num">'+perf.length+'</td>'+
+    '<td class="num">'+fmt(reads.length ? sum(reads)/reads.length : null)+'</td>'+
+    '<td class="num">'+fmt(median(reads))+'</td><td class="num">'+fmt(sum(reads))+'</td>'+
+    '<td class="num">'+fmt(sum(perf.map(a => a.shares)))+'</td>'+
+    '<td class="num">'+fmt(sum(perf.map(a => a.newFollows)))+'</td>'+
+    '<td class="num">'+pct(median(fins))+'</td>'+
+    '<td class="num">'+fmt(delivAll.length ? delivAll[delivAll.length-1].delivered : null)+'</td></tr>';
+}
+
+/* ---------- 粉丝与触达 ---------- */
+function followerSeries(all) {
+  const byDate = new Map();
+  all.filter(a => a.delivered != null).forEach(a => {
+    if (!byDate.has(a.publishAt)) byDate.set(a.publishAt, { date:a.publishAt, month:a.month, vals:[], follows:0, reads:0, shares:0, count:0 });
+    const o = byDate.get(a.publishAt);
+    o.vals.push(a.delivered); o.follows += a.newFollows; o.reads += a.reads; o.shares += a.shares; o.count++;
+  });
+  return [...byDate.values()].sort((a,b) => a.date.localeCompare(b.date)).map(o => Object.assign(o, { delivered: sum(o.vals)/o.vals.length }));
+}
+function monthDeliverMap(series) {
+  const m = new Map();
+  series.forEach(o => m.set(o.month, o));
+  return m;
+}
+/* 横轴年份标注：每年一月画分界线，刻度统一带年份（YY/MM），避免跨年只看月份分不清 */
+function yearAxis(months, W, H, L, R, T, B, maxTicks) {
+  const iw = W - L - R, band = iw / Math.max(1, months.length);
+  let s = "";
+  let segStart = 0;
+  months.forEach((m, i) => {
+    if (i > 0 && m.slice(5) === "01" && months[i-1] !== m) {
+      const x = L + band * i;
+      s += '<line x1="'+x.toFixed(1)+'" x2="'+x.toFixed(1)+'" y1="'+T+'" y2="'+(H-B)+'" stroke="#dbe6df" stroke-dasharray="3 3"/>';
+      s += '<text x="'+((L + band*segStart + x)/2).toFixed(1)+'" y="'+(T-5)+'" text-anchor="middle" font-size="10" fill="#8a9a91">'+months[segStart].slice(0,4)+'</text>';
+      segStart = i;
+    }
+  });
+  if (months.length) {
+    s += '<text x="'+((L + band*segStart + W - R)/2).toFixed(1)+'" y="'+(T-5)+'" text-anchor="middle" font-size="10" fill="#8a9a91">'+months[segStart].slice(0,4)+'</text>';
+  }
+  const step = Math.max(1, Math.ceil(months.length / maxTicks));
+  months.forEach((m, i) => {
+    if (i === months.length - 1 || (i % step === 0 && i < months.length - 2)) {
+      s += '<text x="'+(L+band*(i+0.5)).toFixed(1)+'" y="'+(H-B+18)+'" text-anchor="middle" font-size="10" fill="#54655c">'+m.slice(2,4)+'/'+m.slice(5)+'</text>';
+    }
+  });
+  return s;
+}
+function renderAudience() {
+  const all = visibleAll(), perf = visiblePerf(), months = monthsOf(all);
+  const series = followerSeries(all), md = monthDeliverMap(series);
+  // 1) 送达人数走势
+  const W = 880, H = 300, L = 56, R = 22, T = 26, B = 44;
+  const iw = W-L-R, ih = H-T-B;
+  const pts = state.deliverMode === "month" ? months.filter(m=>md.has(m)).map(m => ({ label:m, delivered:md.get(m).delivered, month:m })) : series.map(o => ({ label:o.date, delivered:o.delivered, month:o.month }));
+  if (!pts.length) { document.getElementById("followerTrend").innerHTML = '<p style="color:var(--muted)">无送达人数数据</p>'; }
+  else {
+    const ymax = Math.max(...pts.map(p=>p.delivered))*1.15, ymin = Math.max(0, Math.min(...pts.map(p=>p.delivered))*0.65);
+    const X = i => pts.length === 1 ? L+iw/2 : L + i/(pts.length-1)*iw;
+    const Y = v => T + ih - (v-ymin)/(ymax-ymin)*ih;
+    let s = '<svg viewBox="0 0 '+W+' '+H+'" role="img">';
+    for (let i=0;i<=4;i++) {
+      const y = T+ih*i/4;
+      s += '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="#e6eeea"/>';
+      s += '<text x="'+(L-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="#94a39b">'+fmt(ymax-(ymax-ymin)*i/4)+'</text>';
+    }
+    s += yearAxis(pts.map(p=>p.month), W, H, L, R, T, B, 12);
+    if (pts.length > 1) {
+      const coords = pts.map((p,i)=>X(i).toFixed(1)+','+Y(p.delivered).toFixed(1));
+      s += '<polygon fill="#e8f6ee" points="'+L+','+(T+ih)+' '+coords.join(' ')+' '+X(pts.length-1).toFixed(1)+','+(T+ih)+'"/>';
+      s += '<polyline fill="none" stroke="#0a9a63" stroke-width="2.2" stroke-linejoin="round" points="'+coords.join(' ')+'"/>';
+    }
+    pts.forEach((p,i) => {
+      const r = state.deliverMode === "month" ? 4.5 : 2.6;
+      s += '<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(p.delivered).toFixed(1)+'" r="'+r+'" fill="#0a9a63"/>';
+    });
+    s += '<g id="hoverGuide" style="display:none"><line id="hoverLine" y1="'+T+'" y2="'+(T+ih)+'" stroke="#0a9a63" stroke-width="1" stroke-dasharray="3 3"/><circle id="hoverDot" r="5" fill="#fff" stroke="#0a9a63" stroke-width="2.5"/></g>';
+    s += '<rect id="hoverHit" x="'+L+'" y="'+T+'" width="'+iw+'" height="'+ih+'" fill="transparent" style="cursor:crosshair"/>';
+    s += '</svg>';
+    document.getElementById("followerTrend").innerHTML = s;
+    const svg = document.querySelector("#followerTrend svg"), tip = document.getElementById("tip");
+    const guide = document.getElementById("hoverGuide"), hline = document.getElementById("hoverLine"), hdot = document.getElementById("hoverDot");
+    const hideTip = () => { guide.style.display = "none"; tip.classList.remove("show"); };
+    document.getElementById("hoverHit").addEventListener("mousemove", e => {
+      const box = svg.getBoundingClientRect();
+      const sx = (e.clientX - box.left) / box.width * W;
+      const i = Math.max(0, Math.min(pts.length - 1, Math.round((sx - L) / iw * (pts.length - 1))));
+      const p = pts[i], cx = X(i), cy = Y(p.delivered);
+      hline.setAttribute("x1", cx.toFixed(1)); hline.setAttribute("x2", cx.toFixed(1));
+      hdot.setAttribute("cx", cx.toFixed(1)); hdot.setAttribute("cy", cy.toFixed(1));
+      guide.style.display = "";
+      const label = state.deliverMode === "month" ? monthFullName(p.label) : p.label;
+      const extra = state.deliverMode === "all" && p.count > 1 ? "<br>当日 " + p.count + " 篇推送取均值" : "";
+      tip.innerHTML = label + "<br>送达人数 <b>" + fmt(p.delivered) + "</b> 人" + extra;
+      tip.style.left = Math.min(window.innerWidth - 190, e.clientX + 14) + "px";
+      tip.style.top = Math.max(8, e.clientY - 52) + "px";
+      tip.classList.add("show");
+    });
+    svg.addEventListener("mouseleave", hideTip);
+  }
+  document.getElementById("followerLegend").innerHTML = '<span><i style="background:#0a9a63"></i>送达人数（大致是当时粉丝数，不含屏蔽消息的用户）</span><span>同日发多篇已取均值</span>';
+
+  // 2) 月度净增柱状
+  const growth = months.map(m => {
+    const i = months.indexOf(m), cur = md.get(m);
+    const prev = i > 0 ? md.get(months[i-1]) : null;
+    return { m, val: cur && prev ? cur.delivered - prev.delivered : null };
+  });
+  {
+    const W=620,H=260,L=46,R=16,T=20,B=40, iw=W-L-R, ih=H-T-B;
+    const vals = growth.map(g=>g.val).filter(v=>v!=null);
+    const hi = Math.max(...vals,1), lo = Math.min(...vals,0);
+    const span = Math.max(hi - Math.min(lo,0), 1) * 1.2;
+    const band = iw/Math.max(1, growth.length);
+    const y0 = T + ih * hi / span; // 0 的位置按 span 计算
+    const Y = v => y0 - v/span*ih;
+    let s = '<svg viewBox="0 0 '+W+' '+H+'" role="img">';
+    s += '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y0.toFixed(1)+'" y2="'+y0.toFixed(1)+'" stroke="#b9c9c0"/>';
+    growth.forEach((g,i) => {
+      if (g.val == null) return;
+      const cx = L+band*(i+0.5), w = Math.min(34, band*0.6), y = Y(g.val), h = Math.abs(y-y0);
+      s += '<rect x="'+(cx-w/2)+'" y="'+Math.min(y,y0).toFixed(1)+'" width="'+w+'" height="'+h.toFixed(1)+'" rx="4" fill="'+(g.val>=0?'#3bb884':'#d4885f')+'"><title>'+monthFullName(g.m)+' · 净增 '+fmt(g.val)+' 人</title></rect>';
+      s += '<text x="'+cx+'" y="'+(g.val>=0?y-5:y+13).toFixed(1)+'" text-anchor="middle" font-size="10" fill="'+(g.val>=0?'#2f8a5f':'#b86c42')+'">'+(g.val>0?'+':'')+fmt(g.val)+'</text>';
+    });
+    s += yearAxis(growth.map(g=>g.m), W, H, L, R, T, B, 9);
+    s += '</svg>';
+    document.getElementById("followerGrowth").innerHTML = s;
+  }
+
+  // 3) 月度阅读后关注 + 转化率
+  {
+    const rows = months.map(m => {
+      const gp = perf.filter(a => a.month === m), ga = all.filter(a => a.month === m);
+      const f = sum(gp.map(a=>a.newFollows)), r = sum(gp.map(a=>a.reads));
+      return { m, f, rate: r ? f/r : null };
+    });
+    const maxF = Math.max(...rows.map(r=>r.f), 1)*1.25;
+    const maxR = Math.max(...rows.map(r=>r.rate||0), 0.01)*1.3;
+    const W=620,H=260,L=42,R=42,T=20,B=40, iw=W-L-R, ih=H-T-B, band=iw/Math.max(1,rows.length);
+    let s = '<svg viewBox="0 0 '+W+' '+H+'" role="img">';
+    for (let i=0;i<=3;i++) {
+      const y = T+ih*i/3;
+      s += '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="#e6eeea"/>';
+      s += '<text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="10" fill="#94a39b">'+fmt(maxF*(3-i)/3)+'</text>';
+      s += '<text x="'+(W-R+6)+'" y="'+(y+4)+'" font-size="10" fill="#2f6fb0">'+(maxR*(3-i)/3*100).toFixed(1)+'%</text>';
+    }
+    rows.forEach((r,i) => {
+      const cx = L+band*(i+0.5), w = Math.min(34,band*0.56), h = r.f/maxF*ih, y = T+ih-h;
+      s += '<rect x="'+(cx-w/2)+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="4" fill="#c6ead8"><title>'+monthFullName(r.m)+' · 阅读后关注 '+fmt(r.f)+' · 转化率 '+pct(r.rate)+'</title></rect>';
+    });
+    const pts = rows.map((r,i) => [L+band*(i+0.5), T+ih-(r.rate||0)/maxR*ih]);
+    if (pts.length>1) s += '<polyline fill="none" stroke="#2f6fb0" stroke-width="2" points="'+pts.map(p=>p.join(',')).join(' ')+'"/>';
+    pts.forEach(([x,y],i) => { s += '<circle cx="'+x+'" cy="'+y+'" r="3.5" fill="#fff" stroke="#2f6fb0" stroke-width="1.8"/>'; });
+    s += yearAxis(rows.map(r=>r.m), W, H, L, R, T, B, 9);
+    s += '</svg>';
+    document.getElementById("followChart").innerHTML = s;
+  }
+
+  // 4) 粉丝规模 × 阅读表现散点
+  scatterChart("fanScatter", "fanLegend", perf, "delivered", "reads", "shares", "送达人数（近似粉丝数）", "阅读人数", { pctY:false });
+
+  // 5) 月度触达表
+  document.querySelector("#audienceTable tbody").innerHTML = months.map(m => {
+    const g = all.filter(a => a.month === m), gp = perf.filter(a => a.month === m);
+    const i = months.indexOf(m), cur = md.get(m), prev = i > 0 ? md.get(months[i-1]) : null;
+    const net = cur && prev ? cur.delivered - prev.delivered : null;
+    const reads = gp.map(a=>a.reads), readSum = sum(reads), delivSum = sum(g.filter(a=>a.delivered!=null).map(a=>a.delivered));
+    const follows = sum(gp.map(a=>a.newFollows));
+    return '<tr><td>'+m+'</td><td class="num">'+g.length+'</td>'+
+      '<td class="num">'+fmt(cur ? cur.delivered : null)+'</td>'+
+      '<td class="num">'+(net==null?'—':(net>0?'+':'')+fmt(net))+'</td>'+
+      '<td class="num">'+(net!=null&&prev?pct(net/prev.delivered):'—')+'</td>'+
+      '<td class="num">'+fmt(reads.length ? readSum/reads.length : null)+'</td>'+
+      '<td class="num">'+pct(delivSum ? readSum/delivSum : null)+'</td>'+
+      '<td class="num">'+fmt(follows)+'</td>'+
+      '<td class="num">'+pct(readSum ? follows/readSum : null)+'</td></tr>';
+  }).join("");
+  // 总计行（月净增为区间累计净增，环比不适用）
+  const mWithDeliv = months.filter(m => md.has(m));
+  const firstDeliv = mWithDeliv.length ? md.get(mWithDeliv[0]).delivered : null;
+  const lastDeliv = mWithDeliv.length ? md.get(mWithDeliv[mWithDeliv.length-1]).delivered : null;
+  const netAll = firstDeliv != null && lastDeliv != null && mWithDeliv.length > 1 ? lastDeliv - firstDeliv : null;
+  const perfReads = perf.map(a => a.reads), perfReadSum = sum(perfReads);
+  const perfFollows = sum(perf.map(a => a.newFollows));
+  const delivSumAll = sum(all.filter(a => a.delivered != null).map(a => a.delivered));
+  document.querySelector("#audienceTable tfoot").innerHTML =
+    '<tr><td>合计</td><td class="num">'+all.length+'</td>'+
+    '<td class="num">'+fmt(lastDeliv)+'</td>'+
+    '<td class="num" title="区间内首末两次送达人数之差">'+(netAll==null?'—':(netAll>0?'+':'')+fmt(netAll))+'</td>'+
+    '<td class="num">—</td>'+
+    '<td class="num">'+fmt(perfReads.length ? perfReadSum/perfReads.length : null)+'</td>'+
+    '<td class="num">'+pct(delivSumAll ? perfReadSum/delivSumAll : null)+'</td>'+
+    '<td class="num">'+fmt(perfFollows)+'</td>'+
+    '<td class="num">'+pct(perfReadSum ? perfFollows/perfReadSum : null)+'</td></tr>';
+}
+
+/* ---------- 内容与标题 ---------- */
+function currentKeywordStats() {
+  const perf = visiblePerf(), idxSet = new Set(perf.map(a => a.idx));
+  const base = median(perf.map(a=>a.reads)) || 1;
+  const rows = DATA.keywords.map(k => {
+    const hit = k.articles.filter(i => idxSet.has(i));
+    const items = hit.map(i => A[i]);
+    const reads = items.filter(a=>a.mature).map(a=>a.reads);
+    const avg = reads.length ? sum(reads)/reads.length : null;
+    return { word:k.word, count:hit.length, avg, ratio: avg==null?null:avg/base, articles:hit };
+  }).filter(k => k.count >= 2);
+  rows.sort((a,b) => b.count - a.count || (b.avg||0) - (a.avg||0));
+  const tags = DATA.tags.map(k => {
+    const hit = k.articles.filter(i => idxSet.has(i));
+    const reads = hit.map(i => A[i]).filter(a=>a.mature).map(a=>a.reads);
+    const avg = reads.length ? sum(reads)/reads.length : null;
+    return { word:k.word, count:hit.length, avg, ratio: avg==null?null:avg/base, articles:hit };
+  }).filter(k => k.count >= 1).sort((a,b) => b.count - a.count || (b.avg||0) - (a.avg||0));
+  return { rows, tags, base };
+}
+function renderContent() {
+  const { rows, tags, base } = currentKeywordStats();
+  const byWord = new Map(rows.map(r => [r.word, r]));
+  const wc = DATA.wordcloud;
+  const shown = wc.words.map(w => {
+    const st = byWord.get(w.word);
+    return Object.assign({}, w, { count: st ? st.count : 0, avg: st ? st.avg : null, ratio: st ? st.ratio : null });
+  }).filter(w => w.count > 0);
+  document.getElementById("cloudCount").textContent = "图内 " + shown.length + " 个词 · 整体中位阅读 " + fmt(base);
+  const W = wc.width, H = wc.height, colors = ["#0a9a63","#279c78","#3f9d8a","#5b8fd6","#8aa0ad"];
+  let s = '<svg class="cloud" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="标题词云">';
+  shown.forEach(w => {
+    const color = w.ratio == null ? colors[3] : w.ratio >= 1.2 ? colors[0] : w.ratio >= 0.9 ? colors[2] : colors[4];
+    const tip = w.word + " · 出现" + w.count + "篇 · 篇均阅读 " + fmt(w.avg) + (w.ratio!=null ? "（整体 "+w.ratio.toFixed(2)+"倍）" : "");
+    s += '<text x="'+w.x+'" y="'+w.y+'" font-size="'+w.size+'" font-weight="'+(w.size>=28?600:500)+'" fill="'+color+'" data-word="'+esc(w.word)+'" opacity="'+Math.min(1, 0.55+w.count*0.05).toFixed(2)+'"><title>'+esc(tip)+'</title>'+esc(w.word)+'</text>';
+  });
+  s += '</svg>';
+  document.getElementById("wordcloud").innerHTML = s;
+  document.querySelectorAll("#wordcloud text[data-word]").forEach(el => {
+    el.addEventListener("click", () => jumpToWord(el.dataset.word));
+  });
+
+  document.querySelector("#kwTable tbody").innerHTML = rows.slice(0, 60).map(r =>
+    '<tr data-word="'+esc(r.word)+'"><td><b>'+esc(r.word)+'</b></td><td class="num">'+r.count+'</td>'+
+    '<td class="num">'+fmt(r.avg)+'</td><td class="num" style="color:'+(r.ratio!=null&&r.ratio>=1.2?'var(--green)':r.ratio!=null&&r.ratio<0.8?'var(--amber)':'var(--muted)')+'">'+(r.ratio!=null?r.ratio.toFixed(2)+"×":"—")+'</td></tr>'
+  ).join("");
+  document.querySelectorAll("#kwTable tbody tr").forEach(tr => tr.addEventListener("click", () => jumpToWord(tr.dataset.word)));
+  // 两张表底部都放一行整体基准：全部定型文章的篇均阅读，及其相对中位阅读的倍数
+  const perfAll = visiblePerf();
+  const baseAvg = perfAll.length ? sum(perfAll.map(a => a.reads)) / perfAll.length : null;
+  const baseRow = '<tr><td>全部定型文章</td><td class="num">'+perfAll.length+' 篇</td><td class="num">'+fmt(baseAvg)+'</td>'+
+    '<td class="num" style="color:var(--muted)" title="篇均阅读 ÷ 中位阅读，倍数大说明均值被少数爆款拉高">'+(baseAvg!=null&&base ? (baseAvg/base).toFixed(2)+"×" : "—")+'</td></tr>';
+  document.querySelector("#kwTable tfoot").innerHTML = baseRow;
+  document.querySelector("#tagTable tfoot").innerHTML = baseRow;
+  document.querySelector("#tagTable tbody").innerHTML = tags.slice(0, 40).map(r =>
+    '<tr data-word="'+esc(r.word)+'"><td><b>'+esc(r.word)+'</b></td><td class="num">'+r.count+'</td>'+
+    '<td class="num">'+fmt(r.avg)+'</td><td class="num" style="color:'+(r.ratio!=null&&r.ratio>=1.2?'var(--green)':r.ratio!=null&&r.ratio<0.8?'var(--amber)':'var(--muted)')+'">'+(r.ratio!=null?r.ratio.toFixed(2)+"×":"—")+'</td></tr>'
+  ).join("");
+  document.querySelectorAll("#tagTable tbody tr").forEach(tr => tr.addEventListener("click", () => jumpToWord(tr.dataset.word)));
+
+  const topRatio = rows.filter(r => r.count >= 3).sort((a,b)=>(b.ratio||0)-(a.ratio||0)).slice(0, 3);
+  const topFreq = rows.slice(0, 4);
+  document.getElementById("contentInsight").innerHTML =
+    '<b>从标题看选题：</b>出现最多的是 ' + topFreq.map(r=>esc(r.word)+'（'+r.count+'篇）').join('、') +
+    '；在出现3篇以上的词里，篇均阅读最高的是 ' + (topRatio.length ? topRatio.map(r=>esc(r.word)+'（'+(r.ratio!=null?r.ratio.toFixed(2)+'倍':'—')+'）').join('、') : '暂无') +
+    '。倍率是拿「含这个词的定型文章篇均阅读」除以「当前筛选下全部定型文章的中位阅读」算出来的，排选题可以参考，但只有三四篇时别太当真。';
+}
+function jumpToWord(word) {
+  document.getElementById("q").value = word;
+  switchTab("articles");
+  renderArticles();
+}
+
+/* ---------- 文章明细 ---------- */
+function renderArticles() {
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  const fm = document.getElementById("fMonth").value;
+  const ff = document.getElementById("fFormat").value;
+  let rows = visibleAll().filter(a =>
+    (!q || a.title.toLowerCase().includes(q)) && (!fm || a.month === fm) && (!ff || a.format === ff)
+  );
+  rows.sort((a, b) => {
+    const va = a[state.sortKey] ?? "", vb = b[state.sortKey] ?? "";
+    if (typeof va === "string" || typeof vb === "string") return state.sortDir * String(va).localeCompare(String(vb), "zh-CN");
+    return state.sortDir * ((va || 0) - (vb || 0));
+  });
+  document.querySelector("#articles tbody").innerHTML = rows.map(a =>
+    '<tr><td class="c-month">'+a.month+'</td>'+
+    '<td class="c-title"><a href="'+esc(a.url)+'" target="_blank" rel="noopener">'+esc(a.title)+'</a>'+(a.mature?'':' <span class="badge" title="发表未满30天，数值还会上涨">未定型</span>')+'</td>'+
+    '<td class="c-time">'+esc(a.publishAt)+'</td>'+
+    '<td class="num">'+fmt(a.reads)+'</td><td class="num">'+fmt(a.shares)+'</td>'+
+    '<td class="num">'+fmt(a.newFollows)+'</td><td class="num">'+fmt(a.delivered)+'</td>'+
+    '<td class="num">'+pct(a.finishRate)+'</td><td class="num">'+pct(a.shareRate)+'</td>'+
+    '<td class="c-time">'+esc(a.statsUntil)+'</td>'+
+    '<td class="c-format"><span class="badge '+(a.format==='old'?'old':'new')+'">'+(a.format==='old'?'旧版7天':'新版30天')+'</span></td></tr>'
+  ).join("");
+  // 总计行（按当前筛选结果汇总）
+  const sumReads = sum(rows.map(a => a.reads)), sumShares = sum(rows.map(a => a.shares));
+  const sumFollows = sum(rows.map(a => a.newFollows));
+  const sumDeliv = sum(rows.filter(a => a.delivered != null).map(a => a.delivered));
+  const fins = rows.map(a => a.finishRate).filter(v => v != null);
+  const immatureCnt = rows.filter(a => !a.mature).length;
+  document.querySelector("#articles tfoot").innerHTML =
+    '<tr><td>合计</td>'+
+    '<td class="c-title">当前筛选共 ' + rows.length + ' 篇' + (immatureCnt ? '（含未定型 ' + immatureCnt + ' 篇）' : '') + '</td>'+
+    '<td class="c-time">—</td>'+
+    '<td class="num">' + fmt(sumReads) + '</td><td class="num">' + fmt(sumShares) + '</td>'+
+    '<td class="num">' + fmt(sumFollows) + '</td><td class="num">' + fmt(sumDeliv) + '</td>'+
+    '<td class="num" title="当前筛选文章阅读完成率的中位数">' + pct(median(fins)) + '</td>'+
+    '<td class="num" title="分享人数合计 ÷ 阅读人数合计">' + pct(sumReads ? sumShares / sumReads : null) + '</td>'+
+    '<td class="c-time">—</td><td class="c-format">—</td></tr>';
+  document.getElementById("rowcount").textContent = "共 " + rows.length + " 篇";
+}
+document.querySelectorAll("#articles th[data-key]").forEach(th => {
+  th.addEventListener("click", () => {
+    const key = th.dataset.key;
+    if (state.sortKey === key) state.sortDir = -state.sortDir;
+    else { state.sortKey = key; state.sortDir = ["title","month","publishAt","statsUntil","format"].includes(key) ? 1 : -1; }
+    document.querySelectorAll("#articles th[data-key] .arrow").forEach(e => e.remove());
+    th.insertAdjacentHTML("beforeend", '<span class="arrow">'+(state.sortDir>0?'▲':'▼')+'</span>');
+    renderArticles();
+  });
+});
+["q","fMonth","fFormat"].forEach(id => document.getElementById(id).addEventListener("input", renderArticles));
+document.getElementById("resetFilter").addEventListener("click", () => {
+  document.getElementById("q").value = "";
+  document.getElementById("fMonth").value = "";
+  document.getElementById("fFormat").value = "";
+  renderArticles();
+});
+
+/* ---------- 覆盖与口径 ---------- */
+function renderCoverage() {
+  const labels = { ok:"正常", warn:"需核对", info:"说明" };
+  document.getElementById("checks").innerHTML = DATA.coverage.checks.map(c =>
+    '<li class="'+c.level+'"><span class="tag">'+labels[c.level]+'</span><span>'+esc(c.text)+'</span></li>'
+  ).join("");
+  document.querySelector("#filesTable tbody").innerHTML = DATA.coverage.files.map(f =>
+    '<tr><td class="c-month" title="'+esc(f.file)+'">'+esc(f.file)+'</td>'+
+    '<td class="c-time">'+(f.start&&f.end ? f.start.slice(0,10)+' ~ '+f.end.slice(0,10) : '—')+'</td>'+
+    '<td class="c-format">'+(f.declared?'声明区间':'推断区间')+'</td>'+
+    '<td class="c-time">'+f.snapshot+'</td><td class="c-format">'+esc(f.snapFrom)+'</td>'+
+    '<td class="num">'+f.articles+'</td>'+
+    '<td class="c-format"><span class="badge '+(f.format==='old'?'old':'new')+'">'+(f.format==='old'?'旧版':'新版')+'</span></td></tr>'
+  ).join("");
+  const fs = DATA.coverage.files;
+  document.querySelector("#filesTable tfoot").innerHTML =
+    '<tr><td>合计</td><td colspan="4">共 ' + fs.length + ' 份导出，去重后 ' + A.length + ' 篇（边界重叠的文章只算一次）</td>'+
+    '<td class="num" title="各文件篇数直接相加，边界日重叠的文章会重复计">' + fmt(sum(fs.map(f => f.articles))) + '</td>'+
+    '<td class="c-format">—</td></tr>';
+  const fm = document.getElementById("fMonth");
+  const months = monthsOf(A);
+  fm.innerHTML = '<option value="">全部月份</option>' + months.map(m => '<option value="'+m+'">'+m+'</option>').join("");
+  const years = [...new Set(months.map(m => m.slice(0,4)))].sort().reverse();
+  document.getElementById("range").innerHTML =
+    '<option value="all">全部</option><option value="12m">最近12个月</option>' +
+    years.map(y => '<option value="'+y+'">'+y+'年</option>').join("");
+}
+
+/* ---------- 标签切换与全局控件 ---------- */
+function switchTab(name) {
+  document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll(".tabpane").forEach(p => p.classList.toggle("active", p.id === "pane-" + name));
+}
+document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+document.querySelectorAll("#metricSeg button").forEach(b => b.addEventListener("click", () => {
+  state.metric = b.dataset.m;
+  document.querySelectorAll("#metricSeg button").forEach(x => x.classList.toggle("active", x === b));
+  renderMonthly();
+}));
+document.querySelectorAll("#deliverSeg button").forEach(b => b.addEventListener("click", () => {
+  state.deliverMode = b.dataset.m;
+  document.querySelectorAll("#deliverSeg button").forEach(x => x.classList.toggle("active", x === b));
+  renderAudience();
+}));
+document.getElementById("range").addEventListener("change", e => { state.range = e.target.value; renderAll(); });
+document.getElementById("matureOnly").addEventListener("change", e => { state.matureOnly = e.target.checked; renderAll(); });
+
+function renderAll() {
+  renderKpis();
+  renderMonthly();
+  renderTop();
+  scatterChart("scatter", "scatterLegend", visiblePerf(), "reads", "finishRate", "shares", "阅读人数（对数刻度）", "阅读完成率", { pctY:true });
+  renderMonthTable();
+  renderAudience();
+  renderContent();
+  renderArticles();
+}
+renderCoverage();
+renderAll();
+
+/* 图片缺失时不占位 */
+(function(){
+  const box = document.getElementById("qrBox");
+  if (box && !box.querySelector("img").getAttribute("src")) box.hidden = true;
+  const profile = document.querySelector(".profile-card");
+  if (profile && !profile.getAttribute("src")) profile.hidden = true;
+})();
+</script>
+</body>
+</html>
