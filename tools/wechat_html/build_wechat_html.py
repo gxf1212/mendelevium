@@ -385,17 +385,19 @@ def parse_frontmatter(text):
 
 # ===== 嵌套列表缩进规范化 =====
 def normalize_list_indent(body):
-    """博客源文件用 2 空格表示一级列表缩进（如「代码与数据」栏的子链接），
-    而 Python markdown 库按 4 空格一个 tab 识别嵌套，2 空格会被当成同级
-    bullet。把列表项行的前导缩进翻倍（2→4、4→8），使二级及更深列表正确
-    嵌套，避免被展平成同级。代码围栏已在 stash_math 里替换为占位符，
-    不会误伤代码块。"""
+    """博客源文件按父项标记宽度缩进：bullet（`- `宽2）下子项 2 空格，
+    编号项（`1. `宽3）下子项 3 空格，才能被 kramdown/GFM 正确嵌套。
+    而 Python markdown 库按 4 空格一个 tab 识别嵌套，需把每级缩进归一化
+    到 4 的倍数（2→4、3→4、4→8、6→12），避免 3 空格翻倍成 6 空格后
+    sane_lists 把后续编号项吞进上一条子项。代码围栏已在 stash_math 里
+    替换为占位符，不会误伤代码块。"""
     lines = body.replace('\r\n', '\n').split('\n')
     out = []
     for line in lines:
         m = re.match(r'^(\s*)([-*+]|\d+\.)\s', line)
         if m and m.group(1):
-            out.append(m.group(1) * 2 + line[len(m.group(1)):])
+            indent = m.group(1)
+            out.append(' ' * (4 * (len(indent) // 2)) + line[len(indent):])
         else:
             out.append(line)
     return '\n'.join(out)
